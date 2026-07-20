@@ -1,0 +1,24 @@
+Phase 1 patch: Audio Confirmation Rebalance (2.3r-b)
+
+Changed files:
+- backend/app/audio/confirmation.py
+- backend/app/audio/turn_taking.py
+- backend/app/audio/asr_pipeline.py
+- backend/app/core/session_state.py
+- backend/app/main.py
+- backend/app/schemas/chat.py
+- backend/tests/test_ws_audio_input_stage2.py
+- backend/tests/test_audio_confirmation_rebalance.py
+
+What changed:
+1. Added confirmation_mode split: pass / soft_confirm / hard_confirm.
+2. Added repeat-consensus logic for recent low-risk voice retries.
+3. Added confirmation metadata to STT final websocket events.
+4. Added short TTS emission for low-confidence confirmation rounds in websocket audio auto-respond flow.
+5. Stored recent voice input window in session input_state for rebalance logic.
+
+Validation run:
+- pytest -q backend/tests/test_audio_confirmation_rebalance.py backend/tests/test_ws_audio_input_stage2.py backend/tests/test_voice_pipeline_v1.py backend/tests/test_ws_audio_input.py backend/tests/test_ws_tts.py
+- pytest -q
+
+Both passed in the patched baseline.

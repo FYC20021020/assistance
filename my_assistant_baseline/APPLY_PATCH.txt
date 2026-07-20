@@ -1,0 +1,20 @@
+补丁包：3.9.3-control-plane-minimal
+
+应用方式：
+1. 以项目根目录为基准解压或覆盖同名文件。
+2. 建议先运行：
+   $env:PYTHONPATH="."
+   python -m pytest -q
+3. 本补丁只包含涉及修改的文件，不是整包覆盖。
+
+本次修改目标：
+- 扩大 structured continue 识别范围（“然后呢/继续说/接着讲”等）
+- 给 SessionState 增加 input/dialogue/persona 三个显式状态域
+- 把 route 写入从 metadata 堆字段，收束到 set_dialogue_context()
+- 给非 chat 模式追加 grounding block，减少 explain/debug 胡编当前实现
+- 补两组回归测试，覆盖 continuation carryover 和状态分域同步
+
+建议验证：
+- “然后呢/继续说”是否继续上一个结构化任务
+- explain/debug 是否更偏向当前状态、当前 snapshot、当前 task contract
+- 现有测试是否全绿

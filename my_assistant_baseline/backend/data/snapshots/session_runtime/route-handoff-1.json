@@ -1,0 +1,25 @@
+{
+  "scope": "session_runtime",
+  "key": "route-handoff-1",
+  "state": {
+    "session_id": "route-handoff-1",
+    "workspace_id": "default",
+    "active_persona_id": "core",
+    "active_model_alias": "main_assistant",
+    "active_model_name": "qwen3:8b",
+    "active_model_tier": "strong",
+    "turn_count": 1,
+    "transcript_enabled": true,
+    "stt_enabled": false,
+    "tts_enabled": false,
+    "streaming_enabled": false,
+    "pending_handoff_to_main": true,
+    "last_route_reason": "persona=core(主助手); model_alias=main_assistant; tier=strong; reason=explicit main-assistant trigger detected",
+    "last_user_text": "/main 现在切到主助手，认真分析一下这个项目下一步该怎么接 STT/TTS。",
+    "last_transcript_id": "97e21bbf-23f7-4282-8268-7a94103d3f4c",
+    "metadata": {}
+  },
+  "created_at": "2026-03-26T01:15:23.115958Z",
+  "base_event_id": null,
+  "snapshot_version": "1.0"
+}

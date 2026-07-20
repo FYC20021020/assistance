@@ -1,0 +1,20 @@
+v0.3.9.2 stage-2 patch
+
+Modified files:
+- backend/app/audio/stt_adapter.py
+- backend/app/core/session_state.py
+- backend/app/models/router.py
+- backend/app/schemas/chat.py
+- backend/app/main.py
+- backend/tests/test_ws_audio_input_stage2.py
+
+What changed:
+1. STT now tags confidence_band and needs_confirmation, and can perform a stronger second pass when first-pass confidence is too low.
+2. Low-confidence audio commits no longer flow straight into companion free-form replies; websocket now emits awaiting_confirmation and a short confirmation response.
+3. Session state now tracks last_reliable_user_text and low-confidence turn flags to reduce dirty carry-over.
+4. Router now escalates non-chat companion requests to main_assistant more explicitly and adds debug/system explain sensitivity.
+5. Chat websocket schemas include awaiting_confirmation and extra STT confidence fields.
+6. Added regression tests for low-confidence confirmation flow, second-pass STT preference, and companion explain routing.
+
+Validation run:
+- pytest -q  -> all tests passed

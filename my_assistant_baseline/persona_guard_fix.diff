@@ -1,0 +1,423 @@
+--- inspect_zip/my_assistant/backend/app/main.py	2026-03-27 20:09:44.000000000 +0000
++++ current_proj/my_assistant/backend/app/main.py	2026-03-27 20:40:37.654576497 +0000
+@@ -4,6 +4,7 @@
+ import base64
+ import inspect
+ import json
++import re
+ import threading
+ import time
+ from dataclasses import dataclass, field
+@@ -37,7 +38,7 @@
+     VOICE_DIR,
+ )
+ from backend.app.core.glossary import ProjectGlossary
+-from backend.app.core.orchestrator import Orchestrator
++from backend.app.core.orchestrator import Orchestrator, looks_like_meta_reply
+ from backend.app.core.router import AssistantRouter, RoutingDecision
+ from backend.app.core.session_state import SessionState
+ from backend.app.governance.policy_engine import PolicyEngine
+@@ -534,6 +535,117 @@
+     return {key: int(value) for key, value in values.items() if value is not None}
+ 
+ 
++def _looks_like_meta_prefix(text: str) -> bool:
++    normalized = (text or "").strip()
++    if not normalized:
++        return False
++    prefix_patterns = [
++        r"^\s*首$",
++        r"^\s*首先[，,]?$",
++        r"^\s*用户(?:说)?$",
++        r"^\s*我(?:需|需要|先)?$",
++        r"^\s*我需要(?:仔细)?$",
++        r"^\s*这(?:翻|翻译|翻译成中文是)?$",
++        r"^\s*为了(?:回|回应|回答)?$",
++        r"^\s*根据(?:角|角色|角色设定)?$",
++        r"^\s*最近(?:的|的会话|的会话上下文)?$",
++        r"^\s*first(?:,)?$",
++    ]
++    return any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in prefix_patterns)
++
++
++def _should_release_stream_buffer(text: str, *, chunk_count: int) -> bool:
++    normalized = (text or "").strip()
++    if not normalized:
++        return False
++    if looks_like_meta_reply(normalized):
++        return False
++    if _looks_like_meta_prefix(normalized) and chunk_count < 4:
++        return False
++    if len(normalized) >= 32 or chunk_count >= 4:
++        return True
++    if any(token in normalized for token in ["。", "！", "？", "!", "?"]):
++        return True
++    return chunk_count >= 1 and not _looks_like_meta_prefix(normalized)
++
++
++def _emit_delta_payload(*, chunks: list[str], session_id: str) -> list[dict[str, Any]]:
++    payloads: list[dict[str, Any]] = []
++    for idx, chunk in enumerate(chunks, start=1):
++        payloads.append({"chunk_index": idx, "delta": chunk, "session_id": session_id})
++    return payloads
++
++
++def _stream_with_meta_guard(
++    *,
++    prepared,
++    prefer_low_latency: bool,
++    input_mode: str,
++    repair_fn,
++):
++    options = _llm_options_for_turn(model_name=prepared.model_name, prefer_low_latency=prefer_low_latency, input_mode=input_mode)
++    emitted_chunks: list[str] = []
++    buffer_chunks: list[str] = []
++    buffer_text = ""
++    released = False
++
++    def _flush_buffered_chunks() -> None:
++        nonlocal released
++        if not buffer_chunks:
++            return
++        released = True
++        for buffered in list(buffer_chunks):
++            emitted_chunks.append(buffered)
++            yield buffered, False
++        buffer_chunks.clear()
++
++    try:
++        for chunk in ollama.stream_chat(model=prepared.model_name, messages=prepared.messages, options=options):
++            if not chunk:
++                continue
++            if released:
++                emitted_chunks.append(chunk)
++                yield chunk, False
++                continue
++            buffer_chunks.append(chunk)
++            buffer_text += chunk
++            if looks_like_meta_reply(buffer_text):
++                repaired = repair_fn(buffer_text, options)
++                if repaired:
++                    emitted_chunks.append(repaired)
++                    yield repaired, True
++                return
++            if _should_release_stream_buffer(buffer_text, chunk_count=len(buffer_chunks)):
++                released = True
++                for buffered in list(buffer_chunks):
++                    emitted_chunks.append(buffered)
++                    yield buffered, False
++                buffer_chunks.clear()
++    except Exception:
++        if not released and buffer_chunks:
++            candidate_text = "".join(buffer_chunks).strip()
++            if not looks_like_meta_reply(candidate_text):
++                released = True
++                for buffered in list(buffer_chunks):
++                    emitted_chunks.append(buffered)
++                    yield buffered, False
++                buffer_chunks.clear()
++        raise
++    if not released and buffer_chunks:
++        buffer_text = "".join(buffer_chunks).strip()
++        if looks_like_meta_reply(buffer_text):
++            final_chunk = repair_fn(buffer_text, options)
++            if final_chunk:
++                emitted_chunks.append(final_chunk)
++                yield final_chunk, True
++        else:
++            released = True
++            for buffered in list(buffer_chunks):
++                emitted_chunks.append(buffered)
++                yield buffered, False
++            buffer_chunks.clear()
++
++
+ def _llm_options_for_turn(*, model_name: str, prefer_low_latency: bool, input_mode: str = "text") -> dict[str, Any] | None:
+     lowered = (model_name or "").lower()
+     mode = (input_mode or "text").strip().lower()
+@@ -901,14 +1013,15 @@
+         first_delta_at: float | None = None
+         chunks: list[str] = []
+         chunk_index = 0
+-        for chunk in ollama.stream_chat(
+-            model=prepared.model_name,
+-            messages=prepared.messages,
+-            options=_llm_options_for_turn(
+-                model_name=prepared.model_name,
+-                prefer_low_latency=req.prefer_low_latency,
+-                input_mode="audio" if req.audio_input_ref else "text",
+-            ),
++        stream_input_mode = "audio" if req.audio_input_ref else "text"
++        def _repair_ws_reply(bad_reply_preview: str, options: dict[str, Any] | None) -> str:
++            return orchestrator.repair_meta_reply(prepared=prepared, bad_reply_preview=bad_reply_preview, llm_options=options)
++
++        for chunk, repaired in _stream_with_meta_guard(
++            prepared=prepared,
++            prefer_low_latency=req.prefer_low_latency,
++            input_mode=stream_input_mode,
++            repair_fn=_repair_ws_reply,
+         ):
+             if cancel_event.is_set():
+                 break
+@@ -1552,14 +1665,15 @@
+ 
+             chunks: list[str] = []
+             chunk_index = 0
+-            for chunk in ollama.stream_chat(
+-                model=prepared.model_name,
+-                messages=prepared.messages,
+-                options=_llm_options_for_turn(
+-                    model_name=prepared.model_name,
+-                    prefer_low_latency=req.prefer_low_latency,
+-                    input_mode="audio" if req.audio_input_ref else "text",
+-                ),
++            stream_input_mode = "audio" if req.audio_input_ref else "text"
++            def _repair_sse_reply(bad_reply_preview: str, options: dict[str, Any] | None) -> str:
++                return orchestrator.repair_meta_reply(prepared=prepared, bad_reply_preview=bad_reply_preview, llm_options=options)
++
++            for chunk, repaired in _stream_with_meta_guard(
++                prepared=prepared,
++                prefer_low_latency=req.prefer_low_latency,
++                input_mode=stream_input_mode,
++                repair_fn=_repair_sse_reply,
+             ):
+                 if not chunk:
+                     continue
+--- inspect_zip/my_assistant/backend/app/core/orchestrator.py	2026-03-27 20:09:44.000000000 +0000
++++ current_proj/my_assistant/backend/app/core/orchestrator.py	2026-03-27 20:34:18.635104201 +0000
+@@ -73,6 +73,37 @@
+     return bool(re.search(r"(慢|卡|延迟|lag|latency)", normalized))
+ 
+ 
++_META_REPLY_PATTERNS = [
++    r"^\s*首先[，,]?(?:我|我们)?(?:需要|先)?",
++    r"^\s*用户说",
++    r"我需要(?:仔细)?分析",
++    r"我需要根据(?:角色设定|当前规则|系统提示)",
++    r"这翻译成中文是",
++    r"为了(?:回应|回答)用户",
++    r"最近的会话上下文",
++    r"根据角色设定",
++]
++
++
++def looks_like_meta_reply(text: str) -> bool:
++    normalized = unicodedata.normalize("NFKC", text or "").strip()
++    if not normalized:
++        return False
++    lowered = normalized.lower()
++    if normalized in {"[empty_llm_output]", "[filtered_meta_reply]"}:
++        return True
++    if lowered.startswith("first,") or lowered.startswith("first "):
++        return True
++    return any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in _META_REPLY_PATTERNS)
++
++
++def should_include_recent_assistant_text(text: str) -> bool:
++    normalized = (text or "").strip()
++    if not normalized:
++        return False
++    return not looks_like_meta_reply(normalized)
++
++
+ def _limit_sentence_count(text: str, *, max_sentences: int = 2) -> str:
+     parts = [part.strip() for part in re.split(r"(?<=[。！？!?])", text) if part.strip()]
+     if len(parts) <= max_sentences:
+@@ -83,17 +114,17 @@
+ def _shape_companion_reply(*, user_text: str, reply_text: str, prefer_low_latency: bool, input_mode: str) -> str:
+     cleaned = reply_text.strip()
+     if _looks_latency_feedback(user_text):
+-        return "嗯，这次体感确实慢了点。我接下来尽量短答，先说重点。"
+-
+-    if prefer_low_latency or input_mode == "voice":
+-        cleaned = re.sub(r"(^|[。！？!?])\s*(哼|欸|诶|呀|唔)～?", r"\1", cleaned).strip()
+-        cleaned = re.sub(r"心跳都快飞出屏幕了", "", cleaned)
+-        cleaned = re.sub(r"暖乎乎的", "", cleaned)
+-        cleaned = re.sub(r"我耳朵可灵了", "我在听", cleaned)
+-        cleaned = re.sub(r"你这感觉是错觉啦", "我知道你是在说体感", cleaned)
+-        cleaned = re.sub(r"～{2,}", "～", cleaned)
+-        cleaned = _limit_sentence_count(cleaned, max_sentences=2)
+-        cleaned = re.sub(r"\s+", " ", cleaned).strip(" ，,；;")
++        if looks_like_meta_reply(cleaned):
++            return "嗯，这次体感确实慢了点。我先短答，你继续说。"
++        return cleaned or "嗯，这次体感确实慢了点。我先短答，你继续说。"
++
++    if prefer_low_latency or input_mode in {"voice", "audio"}:
++        cleaned = re.sub(r"([!?！？。])\1{1,}", r"\1", cleaned)
++        cleaned = re.sub(r"([啊呀哼欸诶唔哦呜])\1{2,}", r"\1", cleaned)
++        cleaned = re.sub(r"\s+", " ", cleaned).strip()
++        if len(cleaned) > 120:
++            cleaned = _limit_sentence_count(cleaned, max_sentences=3)
++        cleaned = cleaned.strip(" ，,；;")
+     return cleaned or "我在。"
+ 
+ 
+@@ -239,8 +270,8 @@
+         if self.transcript_store is not None:
+             recent_transcript_context, recent_transcript_items_used = self.transcript_store.render_recent_context(
+                 session_id,
+-                limit=1 if prefer_low_latency else 4,
+-                max_chars=280 if prefer_low_latency else 1200,
++                limit=2 if prefer_low_latency else 4,
++                max_chars=520 if prefer_low_latency else 1200,
+             )
+ 
+         glossary_limit = 3 if prefer_low_latency else 6
+@@ -253,6 +284,7 @@
+             "如果信息不足，就明确说不知道。",
+             "不要声称自己有后端实际并不存在的限制。",
+             "优先使用当前会话上下文、项目术语表和已治理记忆；不要把项目内部术语误解成外部通用概念。",
++            "不要输出分析过程、翻译过程、规则解释或计划说明；直接对用户说话。",
+         ]
+ 
+         persona_prompt = persona_profile.build_system_prompt(prefer_low_latency=prefer_low_latency, input_mode=input_mode)
+@@ -328,8 +360,11 @@
+         auto_candidate: bool = True,
+         llm_options: dict[str, Any] | None = None,
+     ) -> dict:
+-        allow_light_emotion = prepared.input_mode == "voice" or prepared.prefer_low_latency
+-        reply_text = _soften_voice_reply_text((reply_text or "").strip() or "我不知道。", allow_light_emotion=allow_light_emotion)
++        allow_light_emotion = prepared.input_mode in {"voice", "audio"} or prepared.prefer_low_latency
++        raw_reply = (reply_text or "").strip() or "[empty_llm_output]"
++        if looks_like_meta_reply(raw_reply):
++            raw_reply = self._fallback_reply(prepared, user_text=prepared.text)
++        reply_text = _soften_voice_reply_text(raw_reply, allow_light_emotion=allow_light_emotion)
+         if prepared.persona_id == "companion_main":
+             reply_text = _shape_companion_reply(
+                 user_text=prepared.text,
+@@ -537,6 +572,57 @@
+             "speech_style": speech_style,
+         }
+ 
++    def _fallback_reply(self, prepared: PreparedTurn, *, user_text: str) -> str:
++        normalized = unicodedata.normalize("NFKC", user_text or "").strip()
++        if prepared.persona_id == "companion_main":
++            if _looks_latency_feedback(normalized):
++                return "嗯，这次体感确实慢了点。我先短答，你继续说。"
++            if re.search(r"^(你好|嗨|哈喽|在吗|在么|hi|hello)\b", normalized, flags=re.IGNORECASE):
++                return "在呢。想聊什么？"
++            if "人设" in normalized or "失去了" in normalized:
++                return "我在。刚才那句确实别扭了，我们重新来。你想让我怎么接？"
++            return "我在，直接跟我说你想聊什么。"
++        if re.search(r"^(你好|hi|hello)\b", normalized, flags=re.IGNORECASE):
++            return "你好，我在。"
++        return "我在。直接说你的问题。"
++
++    def repair_meta_reply(
++        self,
++        *,
++        prepared: PreparedTurn,
++        bad_reply_preview: str,
++        llm_options: dict[str, Any] | None = None,
++    ) -> str:
++        retry_messages = list(prepared.messages)
++        retry_messages.append({
++            "role": "system",
++            "content": (
++                "上一版草稿泄露了分析过程或规则解释，不能给用户看。"
++                "现在请直接输出最终可见回复，只输出回复本身。"
++                "不要出现‘首先，我需要…’‘用户说…’‘我需要根据角色设定…’‘这翻译成中文是…’这类元叙述。"
++                "直接以当前角色对用户说话，保持自然、简洁。"
++            ),
++        })
++        retry_messages.append({"role": "user", "content": "请重写上一条回复，只输出最终可见回复。"})
++        try:
++            retried = self.ollama.chat(model=prepared.model_name, messages=retry_messages, options=llm_options)
++            repaired = (retried.get("message", {}) or {}).get("content", "").strip()
++        except Exception:
++            repaired = ""
++        if not repaired or looks_like_meta_reply(repaired):
++            repaired = self._fallback_reply(prepared, user_text=prepared.text)
++        self.event_log.append(
++            kind="llm_reasoning_leak_repaired",
++            session_id=prepared.session_id,
++            workspace_id=prepared.workspace_id,
++            persona_id=prepared.persona_id,
++            payload={
++                "bad_reply_preview": (bad_reply_preview or "")[:220],
++                "repaired_preview": repaired[:220],
++            },
++        )
++        return repaired
++
+     def handle_user_message(
+         self,
+         *,
+@@ -563,7 +649,9 @@
+             input_mode=input_mode,
+         )
+         result = self.ollama.chat(model=prepared.model_name, messages=prepared.messages, options=llm_options)
+-        reply_text = result.get("message", {}).get("content", "")
++        reply_text = (result.get("message", {}) or {}).get("content", "")
++        if looks_like_meta_reply(reply_text):
++            reply_text = self.repair_meta_reply(prepared=prepared, bad_reply_preview=reply_text, llm_options=llm_options)
+         return self.finalize_turn(
+             prepared=prepared,
+             reply_text=reply_text,
+--- inspect_zip/my_assistant/backend/app/persona/profile.py	2026-03-27 19:02:38.000000000 +0000
++++ current_proj/my_assistant/backend/app/persona/profile.py	2026-03-27 20:34:47.333638815 +0000
+@@ -79,7 +79,13 @@
+             if voice_parts:
+                 parts.append("声音风格：" + "；".join(voice_parts))
+ 
+-        if input_mode == "voice" or prefer_low_latency:
++        parts.append(
++            "可见回复规则：直接以当前角色口吻对用户说话；不要输出分析过程、翻译过程、计划说明或规则解释；"
++            "不要出现“首先，我需要……”“用户说……”“我需要根据角色设定来回应……”"
++            "“这翻译成中文是……”这类元叙述。"
++        )
++
++        if input_mode in {"voice", "audio"} or prefer_low_latency:
+             parts.append(
+                 "语音模式规则：优先自然短句和直接回答；允许少量轻微情绪化表达，如“啊、呀、哼、欸”或很轻的调侃；"
+                 "不要把情绪写成舞台说明，不要输出“（炸毛）”“（轻笑）”“（突然变软）”这类括号旁白；"
+--- inspect_zip/my_assistant/backend/app/storage/transcript_store.py	2026-03-26 21:12:00.000000000 +0000
++++ current_proj/my_assistant/backend/app/storage/transcript_store.py	2026-03-27 20:35:12.164409904 +0000
+@@ -4,6 +4,8 @@
+ import threading
+ from dataclasses import asdict, dataclass
+ from pathlib import Path
++import re
++import unicodedata
+ from typing import Any
+ from uuid import uuid4
+ 
+@@ -14,6 +16,25 @@
+     return utc_now().isoformat()
+ 
+ 
++def _looks_like_bad_recent_assistant_text(text: str) -> bool:
++    normalized = unicodedata.normalize("NFKC", text or "").strip()
++    if not normalized:
++        return True
++    if normalized in {"[empty_llm_output]", "[filtered_meta_reply]"}:
++        return True
++    patterns = [
++        r"^\s*首先[，,]?(?:我|我们)?(?:需要|先)?",
++        r"^\s*用户说",
++        r"我需要(?:仔细)?分析",
++        r"我需要根据(?:角色设定|当前规则|系统提示)",
++        r"这翻译成中文是",
++        r"为了(?:回应|回答)用户",
++        r"最近的会话上下文",
++        r"根据角色设定",
++    ]
++    return any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in patterns)
++
++
+ @dataclass
+ class TranscriptRecord:
+     transcript_id: str
+@@ -200,8 +221,11 @@
+         blocks: list[str] = []
+         total_chars = 0
+         for item in rows:
++            assistant_raw = item.get("assistant_text", "")
++            if _looks_like_bad_recent_assistant_text(assistant_raw):
++                continue
+             user_text = self._shorten(item.get("user_text", ""), per_item_limit=180)
+-            assistant_text = self._shorten(item.get("assistant_text", ""), per_item_limit=220)
++            assistant_text = self._shorten(assistant_raw, per_item_limit=220)
+             turn_index = item.get("turn_index")
+             block = (
+                 f"[Turn {turn_index}] 用户：{user_text}\n"

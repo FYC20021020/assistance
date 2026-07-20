@@ -1,0 +1,25 @@
+{
+  "scope": "session_runtime",
+  "key": "test-2",
+  "state": {
+    "session_id": "test-2",
+    "workspace_id": "default",
+    "active_persona_id": "core",
+    "active_model_alias": "fast_persona",
+    "active_model_name": "qwen3:4b",
+    "active_model_tier": "fast",
+    "turn_count": 1,
+    "transcript_enabled": true,
+    "stt_enabled": false,
+    "tts_enabled": false,
+    "streaming_enabled": false,
+    "pending_handoff_to_main": false,
+    "last_route_reason": "persona=core(主助手); model_alias=fast_persona; tier=fast; reason=manual model override: qwen3:4b",
+    "last_user_text": "你好，简单打个招呼。",
+    "last_transcript_id": "47b0d8e0-bb35-4bc4-a31d-687d82440839",
+    "metadata": {}
+  },
+  "created_at": "2026-03-26T01:11:11.789193Z",
+  "base_event_id": null,
+  "snapshot_version": "1.0"
+}

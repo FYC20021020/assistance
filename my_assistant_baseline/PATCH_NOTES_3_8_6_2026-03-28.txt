@@ -1,0 +1,37 @@
+3.8.6 增量补丁说明（只含变更文件）
+
+本补丁包含两条主线：
+1. 真实 TTS 优先：默认把 runtime/configs/voice.yaml 的 TTS engine 从 auto 切到 pyttsx3。
+   - 若本地环境可用 pyttsx3，则默认走系统本地语音引擎。
+   - 若本地环境缺少 pyttsx3 或保存失败，则自动回退到 tone_stub，不会卡死音频链路。
+   - voice_profile_id 会参与基础 voice/rate/volume 选择。
+2. 反重复修正：
+   - 修掉同一条回复里相邻句重复。
+   - 对 companion_main 的短轮次收尾做“冷却/换说法”。
+   - recent transcript 对 companion_main 改为“关系动作摘要”，减少把上一句原话完整喂回 prompt 导致的复读。
+
+建议应用顺序：
+1. 覆盖同路径文件。
+2. 若本地环境未安装 pyttsx3：
+   pip install pyttsx3
+3. 运行：
+   python -m pytest -q
+4. 再人工测试：
+   - 你好啊
+   - 你怎么样了
+   - 刚才你好像有点怪怪的
+   - 我有点烦，陪我聊会儿
+   - 连续多轮同 session，观察句尾是否还撞句
+
+本次补丁变更文件：
+- backend/app/audio/tts_adapter.py
+- backend/app/core/orchestrator.py
+- backend/app/core/reply_variation.py
+- backend/app/storage/transcript_store.py
+- backend/app/config.py
+- runtime/configs/voice.yaml
+- scripts/persona_smoke.py
+- backend/tests/test_transcript_store.py
+- backend/tests/test_persona_baseline_guard.py
+- backend/tests/test_reply_variation.py
+- backend/tests/test_tts_adapter_profiled.py

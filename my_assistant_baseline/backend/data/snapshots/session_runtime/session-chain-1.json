@@ -1,0 +1,25 @@
+{
+  "scope": "session_runtime",
+  "key": "session-chain-1",
+  "state": {
+    "session_id": "session-chain-1",
+    "workspace_id": "default",
+    "active_persona_id": "companion_main",
+    "active_model_alias": "fast_persona",
+    "active_model_name": "qwen3:4b",
+    "active_model_tier": "fast",
+    "turn_count": 2,
+    "transcript_enabled": true,
+    "stt_enabled": false,
+    "tts_enabled": false,
+    "streaming_enabled": false,
+    "pending_handoff_to_main": false,
+    "last_route_reason": "persona=companion_main(陪伴角色); model_alias=fast_persona; tier=fast; reason=default fast tier for ordinary turns",
+    "last_user_text": "你还记得我刚才说了什么吗？",
+    "last_transcript_id": "8a9a6cf1-bf24-4b4f-94de-a69244847671",
+    "metadata": {}
+  },
+  "created_at": "2026-03-26T01:17:03.295121Z",
+  "base_event_id": null,
+  "snapshot_version": "1.0"
+}

@@ -1,0 +1,22 @@
+--- /mnt/data/orig_patch/my_assistant/backend/app/persona/profile.py	2026-03-27 19:02:38.000000000 +0000
++++ /mnt/data/build_patch/my_assistant/backend/app/persona/profile.py	2026-03-27 21:15:27.383881206 +0000
+@@ -79,7 +79,18 @@
+             if voice_parts:
+                 parts.append("声音风格：" + "；".join(voice_parts))
+ 
+-        if input_mode == "voice" or prefer_low_latency:
++        parts.append(
++            "可见回复规则：直接以当前角色口吻对用户说话；不要输出分析过程、翻译过程、计划说明或规则解释；"
++            "不要出现“首先，我需要……”“用户说……”“我需要根据角色设定来回应……”"
++            "“这翻译成中文是……”这类元叙述。"
++        )
++        if self.persona_id == "companion_main":
++            parts.append(
++                "陪伴层补充规则：优先接住用户这句本身，不要总用‘我在’或‘你继续说’来回避内容；"
++                "打招呼就自然回招呼，测试是否连上就直接回应状态，吐槽慢或人设就先正面接住。"
++            )
++
++        if input_mode in {"voice", "audio"} or prefer_low_latency:
+             parts.append(
+                 "语音模式规则：优先自然短句和直接回答；允许少量轻微情绪化表达，如“啊、呀、哼、欸”或很轻的调侃；"
+                 "不要把情绪写成舞台说明，不要输出“（炸毛）”“（轻笑）”“（突然变软）”这类括号旁白；"

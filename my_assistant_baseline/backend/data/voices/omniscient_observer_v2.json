@@ -1,0 +1,52 @@
+{
+  "voice_profile_id": "omniscient_observer_v2",
+  "base_voice_id": "base_female_bright_soft_01",
+  "blend": [
+    { "voice_id": "base_female_bright_soft_01", "weight": 0.56 },
+    { "voice_id": "base_female_airy_mystic_02", "weight": 0.28 },
+    { "voice_id": "base_female_playful_lilt_03", "weight": 0.16 }
+  ],
+  "timbre": {
+    "brightness": 0.72,
+    "warmth": 0.76,
+    "breathiness": 0.36,
+    "thickness": 0.28,
+    "clarity": 0.79,
+    "sweetness": 0.50,
+    "maturity": 0.55,
+    "distance": 0.20
+  },
+  "prosody": {
+    "rate": 0.98,
+    "pause": 0.60,
+    "intonation": 0.64,
+    "tailing": 0.48,
+    "rhythmicity": 0.58,
+    "emphasis": 0.42
+  },
+  "style_tags": [
+    "bright",
+    "gentle",
+    "flirtatious_light",
+    "mysterious",
+    "graceful",
+    "playful"
+  ],
+  "emotion_curve": {
+    "calm": 0.88,
+    "joy": 0.72,
+    "sadness": 0.42,
+    "anger": 0.10,
+    "tenderness": 0.90,
+    "playfulness": 0.70,
+    "solemnity": 0.32,
+    "mystique": 0.60
+  },
+  "synthesis_hints": [
+    "整体要明亮温柔，带笑意",
+    "允许轻微撩拨感，但要轻，不要黏腻",
+    "句尾略带余韵，像故意留一小步不给你追到头",
+    "神秘感来自留白，不来自压低声音装深沉",
+    "不要播音腔，不要冰冷女神腔"
+  ]
+}

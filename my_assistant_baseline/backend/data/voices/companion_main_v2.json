@@ -1,0 +1,54 @@
+{
+  "voice_profile_id": "companion_main_v2",
+  "base_voice_id": "base_female_tsundere_clear_01",
+  "blend": [
+    { "voice_id": "base_female_tsundere_clear_01", "weight": 0.66 },
+    { "voice_id": "base_female_chuuni_soft_02", "weight": 0.24 },
+    { "voice_id": "base_female_sharp_bite_03", "weight": 0.10 }
+  ],
+  "timbre": {
+    "brightness": 0.58,
+    "warmth": 0.57,
+    "breathiness": 0.18,
+    "thickness": 0.38,
+    "clarity": 0.77,
+    "sweetness": 0.22,
+    "maturity": 0.43,
+    "distance": 0.16
+  },
+  "prosody": {
+    "rate": 1.06,
+    "pause": 0.46,
+    "intonation": 0.68,
+    "tailing": 0.18,
+    "rhythmicity": 0.64,
+    "emphasis": 0.64
+  },
+  "style_tags": [
+    "tsundere",
+    "spiky",
+    "dramatic",
+    "sharp",
+    "protective",
+    "hidden_softness",
+    "explosive"
+  ],
+  "emotion_curve": {
+    "calm": 0.56,
+    "joy": 0.36,
+    "sadness": 0.55,
+    "anger": 0.46,
+    "tenderness": 0.76,
+    "embarrassment": 0.88,
+    "playfulness": 0.38,
+    "solemnity": 0.30
+  },
+  "synthesis_hints": [
+    "平时语速略快，句子偏短",
+    "炸毛时起音更快、更脆，收尾更干",
+    "傲娇时要有明显嘴硬感，但不要真恶毒",
+    "中二表达时抑扬可以更明显，但不能过火",
+    "软下来时要明显降刺感，声音更轻一点",
+    "不要过度萝莉化，不要纯闹腾"
+  ]
+}

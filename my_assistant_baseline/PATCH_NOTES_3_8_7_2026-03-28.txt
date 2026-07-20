@@ -1,0 +1,23 @@
+3.8.7 增量补丁说明（diff-only）
+
+目标：
+1. 把语音入口从“手工按开始/停止”推进到“前端自动判定开始/结束（VAD）”。
+2. 给长期语音人格版预留语音门控：wake word / owner phrase / speaker verification 配置位。
+3. 继续保留当前文本与语音主链，不破坏 3.8.6 的人物性与 TTS 输出。
+
+本补丁实际做到：
+- 新增 voice ingress 配置与运行状态。
+- 新增 STT 文本级门控：wake word / owner phrase。
+- dev_realtime 页面支持自动监听、自动 VAD、自动 commit。
+- 新增 init_voice_dataset.py，快速初始化干音/参考音色采集目录与提示词。
+- doctor 接口可看到 voice ingress 配置状态。
+
+本补丁没有夸大承诺的部分：
+- 还不是可靠声纹识别。
+- owner phrase 只是文本门控，不等于“识别出一定是你本人”。
+- 真正 speaker verification 需要后续接说话人嵌入模型和注册样本。
+
+建议版本顺序：
+- 3.8.7：语音前端自治（本补丁）
+- 3.8.8：主 TTS 链换成适合定制声线的本地方案
+- 3.8.9：定制声线 + 多人格音色微调

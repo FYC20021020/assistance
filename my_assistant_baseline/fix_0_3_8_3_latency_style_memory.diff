@@ -1,0 +1,978 @@
+diff -ruN orig_my_assistant/my_assistant/.pytest_cache/v/cache/lastfailed work/my_assistant/.pytest_cache/v/cache/lastfailed
+--- orig_my_assistant/my_assistant/.pytest_cache/v/cache/lastfailed	2026-03-27 02:45:30.000000000 +0000
++++ work/my_assistant/.pytest_cache/v/cache/lastfailed	2026-03-27 18:56:01.071541101 +0000
+@@ -1 +1,3 @@
+-{}
+\ No newline at end of file
++{
++  "backend/tests/test_orchestrator_recent_context.py::test_orchestrator_injects_recent_transcript_and_glossary": true
++}
+\ No newline at end of file
+diff -ruN orig_my_assistant/my_assistant/.pytest_cache/v/cache/nodeids work/my_assistant/.pytest_cache/v/cache/nodeids
+--- orig_my_assistant/my_assistant/.pytest_cache/v/cache/nodeids	2026-03-27 03:02:21.000000000 +0000
++++ work/my_assistant/.pytest_cache/v/cache/nodeids	2026-03-27 18:57:15.617191927 +0000
+@@ -1,37 +1,38 @@
+-[
+-  "backend/tests/test_candidate_memory_v3.py::test_candidate_promotes_after_repeated_preference",
+-  "backend/tests/test_chat_flow.py::test_chat_flow",
+-  "backend/tests/test_chat_stream.py::test_chat_stream_error_rolls_back_new_session",
+-  "backend/tests/test_chat_stream.py::test_chat_stream_success_writes_transcript_and_snapshot",
+-  "backend/tests/test_chat_websocket.py::test_ws_chat_cancel_turn_rolls_back_new_session",
+-  "backend/tests/test_chat_websocket.py::test_ws_chat_cancel_turn_rolls_back_new_session_and_reports_cancel_reason",
+-  "backend/tests/test_chat_websocket.py::test_ws_chat_success_writes_transcript_and_agent_id",
+-  "backend/tests/test_chat_websocket.py::test_ws_start_turn_then_text_input_uses_prepared_defaults",
+-  "backend/tests/test_dev_realtime.py::test_dev_realtime_page_available",
+-  "backend/tests/test_dev_realtime.py::test_dev_realtime_page_contains_busy_and_mic_guards",
+-  "backend/tests/test_log_redaction.py::test_event_log_hides_user_and_memory_previews_but_keeps_model_preview",
+-  "backend/tests/test_memory_classifier_v2.py::test_classifier_preference",
+-  "backend/tests/test_memory_classifier_v2.py::test_classifier_task_state",
+-  "backend/tests/test_memory_cleanup_v2.py::test_cleanup_archives_old_short_term_state",
+-  "backend/tests/test_memory_compactor_v2.py::test_compactor_supersedes_duplicate_preferences",
+-  "backend/tests/test_memory_retrieval_cn.py::test_memory_retrieval_cn_prefers_chinese_style_memory",
+-  "backend/tests/test_memory_write_gate.py::test_memory_write_gate_allows_explicit_low_risk",
+-  "backend/tests/test_memory_write_gate.py::test_memory_write_gate_denies_secret_credentials",
+-  "backend/tests/test_orchestrator_recent_context.py::test_orchestrator_injects_recent_transcript_and_glossary",
+-  "backend/tests/test_p3_routing_and_transcript.py::test_p3_chat_routing_and_transcript",
+-  "backend/tests/test_persona_omniscient_v3.py::test_omniscient_persona_can_read_other_persona_private_memory",
+-  "backend/tests/test_router_complexity_split.py::test_4b_8b_glossary_phrase_does_not_false_trigger_slash_command",
+-  "backend/tests/test_router_complexity_split.py::test_complexity_routing_is_not_treated_as_explicit_main_trigger",
+-  "backend/tests/test_router_complexity_split.py::test_core_persona_can_default_to_main_without_explicit_command",
+-  "backend/tests/test_session_reset_and_transcripts.py::test_chat_reset_session_avoids_snapshot_pollution",
+-  "backend/tests/test_session_reset_and_transcripts.py::test_delete_session_endpoint_clears_runtime",
+-  "backend/tests/test_session_reset_and_transcripts.py::test_transcript_endpoint_returns_session_items",
+-  "backend/tests/test_session_runtime_and_transcript_delete.py::test_session_runtime_endpoint_and_transcript_delete",
+-  "backend/tests/test_snapshot_flow.py::test_snapshot_flow_roundtrip",
+-  "backend/tests/test_transcript_store.py::test_transcript_store_append_and_list",
+-  "backend/tests/test_voice_chat_bridge.py::test_voice_chat_bridges_stt_to_chat",
+-  "backend/tests/test_voice_transcribe_endpoint.py::test_voice_transcribe_reads_sidecar",
+-  "backend/tests/test_ws_audio_input.py::test_ws_audio_commit_auto_respond_writes_transcript",
+-  "backend/tests/test_ws_audio_input.py::test_ws_audio_commit_emits_stt_final_and_persists_audio",
+-  "backend/tests/test_ws_tts.py::test_ws_chat_tts_events_and_transcript_audio_output"
++[
++  "backend/tests/test_candidate_memory_v3.py::test_candidate_promotes_after_repeated_preference",
++  "backend/tests/test_chat_flow.py::test_chat_flow",
++  "backend/tests/test_chat_stream.py::test_chat_stream_error_rolls_back_new_session",
++  "backend/tests/test_chat_stream.py::test_chat_stream_success_writes_transcript_and_snapshot",
++  "backend/tests/test_chat_websocket.py::test_ws_chat_cancel_turn_rolls_back_new_session",
++  "backend/tests/test_chat_websocket.py::test_ws_chat_cancel_turn_rolls_back_new_session_and_reports_cancel_reason",
++  "backend/tests/test_chat_websocket.py::test_ws_chat_success_writes_transcript_and_agent_id",
++  "backend/tests/test_chat_websocket.py::test_ws_start_turn_then_text_input_uses_prepared_defaults",
++  "backend/tests/test_dev_realtime.py::test_dev_realtime_page_available",
++  "backend/tests/test_dev_realtime.py::test_dev_realtime_page_contains_busy_and_mic_guards",
++  "backend/tests/test_log_redaction.py::test_event_log_hides_user_and_memory_previews_but_keeps_model_preview",
++  "backend/tests/test_memory_classifier_v2.py::test_classifier_feedback_about_latency_is_not_captured_as_preference_candidate",
++  "backend/tests/test_memory_classifier_v2.py::test_classifier_preference",
++  "backend/tests/test_memory_classifier_v2.py::test_classifier_task_state",
++  "backend/tests/test_memory_cleanup_v2.py::test_cleanup_archives_old_short_term_state",
++  "backend/tests/test_memory_compactor_v2.py::test_compactor_supersedes_duplicate_preferences",
++  "backend/tests/test_memory_retrieval_cn.py::test_memory_retrieval_cn_prefers_chinese_style_memory",
++  "backend/tests/test_memory_write_gate.py::test_memory_write_gate_allows_explicit_low_risk",
++  "backend/tests/test_memory_write_gate.py::test_memory_write_gate_denies_secret_credentials",
++  "backend/tests/test_orchestrator_recent_context.py::test_orchestrator_injects_recent_transcript_and_glossary",
++  "backend/tests/test_p3_routing_and_transcript.py::test_p3_chat_routing_and_transcript",
++  "backend/tests/test_persona_omniscient_v3.py::test_omniscient_persona_can_read_other_persona_private_memory",
++  "backend/tests/test_router_complexity_split.py::test_4b_8b_glossary_phrase_does_not_false_trigger_slash_command",
++  "backend/tests/test_router_complexity_split.py::test_complexity_routing_is_not_treated_as_explicit_main_trigger",
++  "backend/tests/test_router_complexity_split.py::test_core_persona_can_default_to_main_without_explicit_command",
++  "backend/tests/test_session_reset_and_transcripts.py::test_chat_reset_session_avoids_snapshot_pollution",
++  "backend/tests/test_session_reset_and_transcripts.py::test_delete_session_endpoint_clears_runtime",
++  "backend/tests/test_session_reset_and_transcripts.py::test_transcript_endpoint_returns_session_items",
++  "backend/tests/test_session_runtime_and_transcript_delete.py::test_session_runtime_endpoint_and_transcript_delete",
++  "backend/tests/test_snapshot_flow.py::test_snapshot_flow_roundtrip",
++  "backend/tests/test_transcript_store.py::test_transcript_store_append_and_list",
++  "backend/tests/test_voice_chat_bridge.py::test_voice_chat_bridges_stt_to_chat",
++  "backend/tests/test_voice_transcribe_endpoint.py::test_voice_transcribe_reads_sidecar",
++  "backend/tests/test_ws_audio_input.py::test_ws_audio_commit_auto_respond_writes_transcript",
++  "backend/tests/test_ws_audio_input.py::test_ws_audio_commit_emits_stt_final_and_persists_audio",
++  "backend/tests/test_ws_tts.py::test_ws_chat_tts_events_and_transcript_audio_output"
+ ]
+\ No newline at end of file
+diff -ruN orig_my_assistant/my_assistant/.runtime_data/logs/events.jsonl work/my_assistant/.runtime_data/logs/events.jsonl
+--- orig_my_assistant/my_assistant/.runtime_data/logs/events.jsonl	2026-03-27 15:46:20.000000000 +0000
++++ work/my_assistant/.runtime_data/logs/events.jsonl	2026-03-27 19:00:01.536841555 +0000
+@@ -208,3 +208,169 @@
+ {"event_id": "3eb4beb0-b376-41b9-a9cb-3859be06c17c", "kind": "response_ws_completed", "ts": "2026-03-27T15:46:20.809860Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 0, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 4}}, "decision": null, "prev_hash": "676dcfd5fa1ad7253b1a61656da24e96ff493b97a2e39c77185099b44bbfdfaa", "hash": "9cc7507d7d2124e175c61bd270ad9efc3899fe97ddbf80bedef91f51b8c7807c", "schema_version": "1.0"}
+ {"event_id": "73626912-651f-4627-8d78-1343c8c18a3b", "kind": "response_ws_started", "ts": "2026-03-27T15:46:20.822910Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "9cc7507d7d2124e175c61bd270ad9efc3899fe97ddbf80bedef91f51b8c7807c", "hash": "e19eb2a590c9ab99bb7e2b008841f96da600bbde916425760a2376da1cfa0ccf", "schema_version": "1.0"}
+ {"event_id": "525ac14c-7faf-40a3-ac82-43cfc03b3284", "kind": "response_ws_failed", "ts": "2026-03-27T15:46:20.823910Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "e19eb2a590c9ab99bb7e2b008841f96da600bbde916425760a2376da1cfa0ccf", "hash": "5550bd85162a40495a34b0e9205c02d557e363935bf3d438ed222fc662a7620c", "schema_version": "1.0"}
++{"event_id": "5a9d15f8-68b3-4bde-8f21-cf7ae573d688", "kind": "response_stream_failed", "ts": "2026-03-27T18:47:37.692030Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"error": "'ChatRequest' object has no attribute 'audio_input_ref'"}, "decision": null, "prev_hash": "5550bd85162a40495a34b0e9205c02d557e363935bf3d438ed222fc662a7620c", "hash": "97930474ce59908f565773dabe1bad0a587a8d9092e9d73b540f8eba9cc4140a", "schema_version": "1.0"}
++{"event_id": "58741249-e51e-4ad5-ba67-6a047ad10973", "kind": "response_stream_failed", "ts": "2026-03-27T18:47:37.721111Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "'ChatRequest' object has no attribute 'audio_input_ref'"}, "decision": null, "prev_hash": "97930474ce59908f565773dabe1bad0a587a8d9092e9d73b540f8eba9cc4140a", "hash": "d45bb10e98695265cad63589905053c409f62cc6151ed059767541b604e1eeec", "schema_version": "1.0"}
++{"event_id": "508b5181-5a55-47d0-a5bb-cafe998c254d", "kind": "response_ws_started", "ts": "2026-03-27T18:47:37.748662Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "d45bb10e98695265cad63589905053c409f62cc6151ed059767541b604e1eeec", "hash": "4a7aa75613f9b104bcbeb7cf0a0b8ae93ec527d4ef17beef13d5b405ea78e16c", "schema_version": "1.0"}
++{"event_id": "1eff72ec-d707-4661-889c-948c36bb5583", "kind": "response_ws_completed", "ts": "2026-03-27T18:47:37.755841Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2}}, "decision": null, "prev_hash": "4a7aa75613f9b104bcbeb7cf0a0b8ae93ec527d4ef17beef13d5b405ea78e16c", "hash": "3f0841ec26bb4fc352eb3a24c49613af02bc4b357fda9f109d0a9b42b1fb8a16", "schema_version": "1.0"}
++{"event_id": "532025af-372e-45b0-99d1-e359b7771f63", "kind": "response_ws_started", "ts": "2026-03-27T18:47:37.793032Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "3f0841ec26bb4fc352eb3a24c49613af02bc4b357fda9f109d0a9b42b1fb8a16", "hash": "d605a0b42aaf6d98d49892cfece29c295e5d7dfb4f5188a92cc23f3cebf29445", "schema_version": "1.0"}
++{"event_id": "c0bad2bd-9ad9-423e-a21e-e2032e95d18d", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:47:37.877486Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": null}, "decision": null, "prev_hash": "d605a0b42aaf6d98d49892cfece29c295e5d7dfb4f5188a92cc23f3cebf29445", "hash": "09086a928da50c0ac0e79409c237614ca9943a7b4ba0b506fdc9fe7945e89eca", "schema_version": "1.0"}
++{"event_id": "22ca0c06-6e12-4fee-b99e-6d06ba8104f0", "kind": "voice_transcribed", "ts": "2026-03-27T18:47:38.250721Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-0/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "09086a928da50c0ac0e79409c237614ca9943a7b4ba0b506fdc9fe7945e89eca", "hash": "45150eabc82cbfb3d208f775214fc71a77bda88340f994f62b68495c41760d1f", "schema_version": "1.0"}
++{"event_id": "a77dd648-359a-4d67-9ce8-782cdc3a0358", "kind": "voice_transcribed", "ts": "2026-03-27T18:47:38.268152Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-0/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "45150eabc82cbfb3d208f775214fc71a77bda88340f994f62b68495c41760d1f", "hash": "8d01c0faf7ce6beebc3bdf388be3eb6215035500c08ac9be63bf92a5be4a45e2", "schema_version": "1.0"}
++{"event_id": "3cb0ac69-2881-4bba-9dd4-313fb4e243f0", "kind": "response_ws_started", "ts": "2026-03-27T18:47:38.319973Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "8d01c0faf7ce6beebc3bdf388be3eb6215035500c08ac9be63bf92a5be4a45e2", "hash": "cf22072d9925c04371625171d92e0f4a43bb6add882d5ed03281f7660287f6dd", "schema_version": "1.0"}
++{"event_id": "55723be4-03aa-45f5-ab11-bea2bc105bf1", "kind": "response_ws_completed", "ts": "2026-03-27T18:47:38.329308Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 2, "llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2, "end_to_end_ms": 10}}, "decision": null, "prev_hash": "cf22072d9925c04371625171d92e0f4a43bb6add882d5ed03281f7660287f6dd", "hash": "2f122d78439ee20ea2a2e54de9b14a2f41692ad71e91ef7f0aa55bf499e0bde2", "schema_version": "1.0"}
++{"event_id": "9f3df3ca-7584-498e-9736-10601c142501", "kind": "response_ws_started", "ts": "2026-03-27T18:47:38.356566Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "2f122d78439ee20ea2a2e54de9b14a2f41692ad71e91ef7f0aa55bf499e0bde2", "hash": "345e12640bed553d02c6c9836fd32940aba4838358f45e286b69a7e62db1a517", "schema_version": "1.0"}
++{"event_id": "945cd46a-9900-40f4-a24e-f31a1141e6f1", "kind": "response_ws_failed", "ts": "2026-03-27T18:47:38.360661Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "345e12640bed553d02c6c9836fd32940aba4838358f45e286b69a7e62db1a517", "hash": "9e3f113952fe5f6308c942d32ae1cedfb9e37d512d7d1cf88d9f7b0f60db4a98", "schema_version": "1.0"}
++{"event_id": "0437e1af-3742-46af-b77c-722d5a3f77b9", "kind": "response_stream_failed", "ts": "2026-03-27T18:49:08.606231Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"error": "'ChatRequest' object has no attribute 'audio_input_ref'"}, "decision": null, "prev_hash": "9e3f113952fe5f6308c942d32ae1cedfb9e37d512d7d1cf88d9f7b0f60db4a98", "hash": "0ab38dff109977b57995c72816c58e5b206fd3f2ddce9edcc582f245b2b8b526", "schema_version": "1.0"}
++{"event_id": "3ebe27c9-9462-4be2-aa97-1f0e5c22293b", "kind": "response_stream_failed", "ts": "2026-03-27T18:49:08.934854Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "'ChatRequest' object has no attribute 'audio_input_ref'"}, "decision": null, "prev_hash": "0ab38dff109977b57995c72816c58e5b206fd3f2ddce9edcc582f245b2b8b526", "hash": "f824dc03cca4ad4583f67a6e45437a53f3e627e3695b13cce784f8d3b5b977ee", "schema_version": "1.0"}
++{"event_id": "7125990a-65ff-4287-98cd-322e23dd5313", "kind": "response_ws_started", "ts": "2026-03-27T18:49:08.972561Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "f824dc03cca4ad4583f67a6e45437a53f3e627e3695b13cce784f8d3b5b977ee", "hash": "182d79e1298083c89456fe6f9cc809f55ed09a0cd5092ca90b76861eeafefe9d", "schema_version": "1.0"}
++{"event_id": "21396074-7075-4f12-8378-19a567d12c4f", "kind": "response_ws_completed", "ts": "2026-03-27T18:49:08.978809Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2}}, "decision": null, "prev_hash": "182d79e1298083c89456fe6f9cc809f55ed09a0cd5092ca90b76861eeafefe9d", "hash": "f51ac1286194290db0f2a77105488041cac5a4210983751ae6ea8810954df8f7", "schema_version": "1.0"}
++{"event_id": "d4e2e33b-ee39-4cdc-9bc1-2cff9ff8af38", "kind": "response_ws_started", "ts": "2026-03-27T18:49:09.009657Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "f51ac1286194290db0f2a77105488041cac5a4210983751ae6ea8810954df8f7", "hash": "407c47bd871bebdff2586e0d80004ddffa5b684ce1a874aa4a76cc3f5d1490ed", "schema_version": "1.0"}
++{"event_id": "f9328252-ca3b-4e4e-831d-cee92ff65cbd", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:49:09.094653Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": null}, "decision": null, "prev_hash": "407c47bd871bebdff2586e0d80004ddffa5b684ce1a874aa4a76cc3f5d1490ed", "hash": "d8bc013f39eb9b61cff3da6b4578458f9dfa11ddd46541e67ff52f88f2860013", "schema_version": "1.0"}
++{"event_id": "278ff6d0-be92-44a4-8d75-c86769cec21e", "kind": "voice_transcribed", "ts": "2026-03-27T18:49:09.392562Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-3/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "d8bc013f39eb9b61cff3da6b4578458f9dfa11ddd46541e67ff52f88f2860013", "hash": "5b359c5b3f880eb602552ac745ce454914a4e56c4a278de6446a6932100307c3", "schema_version": "1.0"}
++{"event_id": "57c37dbf-b4f9-4812-99b9-ca151ff19613", "kind": "voice_transcribed", "ts": "2026-03-27T18:49:09.406203Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-3/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "5b359c5b3f880eb602552ac745ce454914a4e56c4a278de6446a6932100307c3", "hash": "2fdde044db094736d2bb72e1f64e4c349ed8c2892f9cb48c7b453567afed69aa", "schema_version": "1.0"}
++{"event_id": "33c79a6c-2772-4d71-922a-9d181e4c1ec8", "kind": "response_ws_started", "ts": "2026-03-27T18:49:09.451367Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "2fdde044db094736d2bb72e1f64e4c349ed8c2892f9cb48c7b453567afed69aa", "hash": "a33f20f40f62804538c07b80aa3f595d555d9f68dc4219b8ea948acef8bff125", "schema_version": "1.0"}
++{"event_id": "f9b302f8-65c9-4f80-8416-404ac30aa2a3", "kind": "response_ws_completed", "ts": "2026-03-27T18:49:09.458714Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 1, "llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2, "end_to_end_ms": 9}}, "decision": null, "prev_hash": "a33f20f40f62804538c07b80aa3f595d555d9f68dc4219b8ea948acef8bff125", "hash": "346e10182291096e611551f08c5864c8ad0620668bd6486783a5493254925852", "schema_version": "1.0"}
++{"event_id": "ef9e38b1-0780-47a7-b901-c18e78b47cae", "kind": "response_ws_started", "ts": "2026-03-27T18:49:09.484885Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "346e10182291096e611551f08c5864c8ad0620668bd6486783a5493254925852", "hash": "168f607876edac774cc4bd831ba261e8b4c5dd2a3ed99736876a07099edb0614", "schema_version": "1.0"}
++{"event_id": "0ce4539b-2410-45d0-9573-db46c4491abc", "kind": "response_ws_failed", "ts": "2026-03-27T18:49:09.488149Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "168f607876edac774cc4bd831ba261e8b4c5dd2a3ed99736876a07099edb0614", "hash": "f8bf089037a86fc9b1186f59211d1fe14b85c7a7b307c00bf02a372f25dd75a0", "schema_version": "1.0"}
++{"event_id": "537a6b62-613e-490e-8cff-7718e5a845c2", "kind": "response_stream_failed", "ts": "2026-03-27T18:49:45.961060Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"error": "'ChatRequest' object has no attribute 'audio_input_ref'"}, "decision": null, "prev_hash": "f8bf089037a86fc9b1186f59211d1fe14b85c7a7b307c00bf02a372f25dd75a0", "hash": "d70cafddaee4d77b064c4245b4b9516910818736a677c0b90ba966160b69e494", "schema_version": "1.0"}
++{"event_id": "7e7ec9e4-f111-4fa8-92f8-71988da6233c", "kind": "response_stream_failed", "ts": "2026-03-27T18:50:15.242763Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"error": "'ChatRequest' object has no attribute 'audio_input_ref'"}, "decision": null, "prev_hash": "d70cafddaee4d77b064c4245b4b9516910818736a677c0b90ba966160b69e494", "hash": "7a50bd7f8ec46861a211aa3acc0a53fa4d689e2c19298dde81263290c0d2b736", "schema_version": "1.0"}
++{"event_id": "7ca45816-8f2b-4a85-bb60-e9210a272981", "kind": "response_stream_started", "ts": "2026-03-27T18:50:48.568563Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "7a50bd7f8ec46861a211aa3acc0a53fa4d689e2c19298dde81263290c0d2b736", "hash": "52481b697cd7619ba291d0c38a04622b428262e337a41d356cf425d32eef2f96", "schema_version": "1.0"}
++{"event_id": "0d3093ee-00ad-4d9b-8c0a-bc45a43e56ab", "kind": "response_stream_completed", "ts": "2026-03-27T18:50:48.572000Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "52481b697cd7619ba291d0c38a04622b428262e337a41d356cf425d32eef2f96", "hash": "cf5dc93aaf8d9882bc1c672affc15f54e0a7009fb5935a20ca3209b6a9d92832", "schema_version": "1.0"}
++{"event_id": "f00e2daf-8ebb-4457-bf2a-03e2f437f0d6", "kind": "response_stream_started", "ts": "2026-03-27T18:50:48.601577Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "cf5dc93aaf8d9882bc1c672affc15f54e0a7009fb5935a20ca3209b6a9d92832", "hash": "bb2d432d8c27279f2b0d888629f192e899c687a64fec0cb2963aa3d91c6dec7c", "schema_version": "1.0"}
++{"event_id": "12ea7a10-8014-4551-844b-6f016ccd78d2", "kind": "response_stream_failed", "ts": "2026-03-27T18:50:48.603748Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "bb2d432d8c27279f2b0d888629f192e899c687a64fec0cb2963aa3d91c6dec7c", "hash": "05ed36ffaef21cfd2122ee62636b33fc9e9f22548ff94999826258b4006f2265", "schema_version": "1.0"}
++{"event_id": "4210b2a3-a50e-4bf6-8e48-05d21c6c8419", "kind": "response_ws_started", "ts": "2026-03-27T18:50:48.629653Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "05ed36ffaef21cfd2122ee62636b33fc9e9f22548ff94999826258b4006f2265", "hash": "ffecadec3ed15b0e9927082e687189196b538742166bbeb37586e117982ee535", "schema_version": "1.0"}
++{"event_id": "c6c6d379-c7c1-4a98-9236-d4a89668c9b1", "kind": "response_ws_completed", "ts": "2026-03-27T18:50:48.635130Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2}}, "decision": null, "prev_hash": "ffecadec3ed15b0e9927082e687189196b538742166bbeb37586e117982ee535", "hash": "f53f15f197d3b5a01db1ca08c0d4b426636f2d462c73657a001731c369d7915a", "schema_version": "1.0"}
++{"event_id": "cd8809d1-e459-4e47-bf23-1a20a141a11e", "kind": "response_ws_started", "ts": "2026-03-27T18:50:48.988307Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "f53f15f197d3b5a01db1ca08c0d4b426636f2d462c73657a001731c369d7915a", "hash": "cae2e7b76d2f5c84a1e66ddfa171eaf2808995142185143f397907182a44b116", "schema_version": "1.0"}
++{"event_id": "043e528b-37f8-45dc-a926-f348fcd32ceb", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:50:49.073482Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": null}, "decision": null, "prev_hash": "cae2e7b76d2f5c84a1e66ddfa171eaf2808995142185143f397907182a44b116", "hash": "254e27ef1849693a49ab4c19a7ddfd0e563473c2e1b597068b1adc5e04d7c908", "schema_version": "1.0"}
++{"event_id": "4e21be08-af8a-40c9-8bf1-e23c252a47eb", "kind": "voice_transcribed", "ts": "2026-03-27T18:50:49.300387Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-5/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "254e27ef1849693a49ab4c19a7ddfd0e563473c2e1b597068b1adc5e04d7c908", "hash": "4c762aa535fe14c0a1cd867964e5624cc54483f7c5fb39e5483bdc8ded9ed134", "schema_version": "1.0"}
++{"event_id": "fae572a6-b905-4340-a4cb-75f102958ca0", "kind": "voice_transcribed", "ts": "2026-03-27T18:50:49.313738Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-5/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "4c762aa535fe14c0a1cd867964e5624cc54483f7c5fb39e5483bdc8ded9ed134", "hash": "4099bd64e7a40021501f29a2f8941637a430d17d67489127674bfb6d0348d5d3", "schema_version": "1.0"}
++{"event_id": "7e48723b-2dff-4cd7-8599-ce689d40cab0", "kind": "response_ws_started", "ts": "2026-03-27T18:50:49.354284Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "4099bd64e7a40021501f29a2f8941637a430d17d67489127674bfb6d0348d5d3", "hash": "9058a24b15cfdddbf2bdd846c53a83f86886c48c8a88073011a93f09ba759559", "schema_version": "1.0"}
++{"event_id": "4ff88c70-b371-42a7-8a40-88dc9e4d6501", "kind": "response_ws_completed", "ts": "2026-03-27T18:50:49.361164Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 1, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 8}}, "decision": null, "prev_hash": "9058a24b15cfdddbf2bdd846c53a83f86886c48c8a88073011a93f09ba759559", "hash": "f21bf9b4deaac875fff3d9e022509955aec1e53993986ef6b39706e984fb880c", "schema_version": "1.0"}
++{"event_id": "e24b4c28-2100-4bcb-b770-dcbd18cd31c0", "kind": "response_ws_started", "ts": "2026-03-27T18:50:49.382602Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "f21bf9b4deaac875fff3d9e022509955aec1e53993986ef6b39706e984fb880c", "hash": "a98f4be1231187d1104d33e5f08d165084f773f5542097e0a32b25693e0707b0", "schema_version": "1.0"}
++{"event_id": "2492c50d-bf34-472e-9caf-8dcd55c2fbe1", "kind": "response_ws_failed", "ts": "2026-03-27T18:50:49.385881Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "a98f4be1231187d1104d33e5f08d165084f773f5542097e0a32b25693e0707b0", "hash": "0c9329a48c2cac72fa452d295ce93b46d29c2a389845dd503dc677b78ec09dfd", "schema_version": "1.0"}
++{"event_id": "445342a0-ef07-4d4b-aabc-0371b66fdf50", "kind": "response_stream_started", "ts": "2026-03-27T18:51:27.666032Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "0c9329a48c2cac72fa452d295ce93b46d29c2a389845dd503dc677b78ec09dfd", "hash": "cb7987e509f39e0410ca795b9dba6fb99e98d3a9b2b3241a1e860210f9d37f70", "schema_version": "1.0"}
++{"event_id": "579d8c18-4667-4317-a052-942507c388fd", "kind": "response_stream_completed", "ts": "2026-03-27T18:51:27.669609Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "cb7987e509f39e0410ca795b9dba6fb99e98d3a9b2b3241a1e860210f9d37f70", "hash": "07f0353e1d9d380c160c4f37b46d8c095469db08b727bc47e6133437397d0521", "schema_version": "1.0"}
++{"event_id": "da9f0b83-685a-4676-9c40-15d3921132a8", "kind": "response_stream_started", "ts": "2026-03-27T18:51:27.698660Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "07f0353e1d9d380c160c4f37b46d8c095469db08b727bc47e6133437397d0521", "hash": "048305cb3318e7ec5dbc6842b11d11beb23fb8aa63c34fc8df9f2bb5b70c9a01", "schema_version": "1.0"}
++{"event_id": "83de5155-9e63-4f96-a946-d8cb050557f0", "kind": "response_stream_failed", "ts": "2026-03-27T18:51:27.700160Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "048305cb3318e7ec5dbc6842b11d11beb23fb8aa63c34fc8df9f2bb5b70c9a01", "hash": "0342426c4af470099b56767d7ccc76aeb408084e18b48ed5b696c966e05dcadb", "schema_version": "1.0"}
++{"event_id": "4fad5579-b6e8-4f8a-81a4-8bd6dd58b882", "kind": "response_ws_started", "ts": "2026-03-27T18:51:27.731903Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "0342426c4af470099b56767d7ccc76aeb408084e18b48ed5b696c966e05dcadb", "hash": "78667f2386ff73d80739f8e0bca62e3289be28127132f0502ce3bcff0651dcbd", "schema_version": "1.0"}
++{"event_id": "e80da977-56a2-41b1-b902-c698c2865b00", "kind": "response_ws_completed", "ts": "2026-03-27T18:51:27.737146Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "78667f2386ff73d80739f8e0bca62e3289be28127132f0502ce3bcff0651dcbd", "hash": "f433bd433baa96cd93d16f95f5d15d18faa56b7efcdac12b9f3d8b1e3e396290", "schema_version": "1.0"}
++{"event_id": "8cd7a267-59f6-48fa-b2a9-448157788fa0", "kind": "response_stream_started", "ts": "2026-03-27T18:52:01.355561Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "f433bd433baa96cd93d16f95f5d15d18faa56b7efcdac12b9f3d8b1e3e396290", "hash": "36eda1203fc87ceca4cbfa0fae9b29d15c00760fb640bf13e1a9e8aa29646e11", "schema_version": "1.0"}
++{"event_id": "35c5b782-e6fe-4bfe-be96-adee2780dc17", "kind": "response_stream_completed", "ts": "2026-03-27T18:52:01.361488Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "36eda1203fc87ceca4cbfa0fae9b29d15c00760fb640bf13e1a9e8aa29646e11", "hash": "c463ec8039d963a6ef9e5a04097ca8ec2bcfd13457f8be01de3138857c22b88d", "schema_version": "1.0"}
++{"event_id": "c8107bff-2ad1-4611-8b11-1a4d375ad94f", "kind": "response_stream_started", "ts": "2026-03-27T18:52:01.393776Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "c463ec8039d963a6ef9e5a04097ca8ec2bcfd13457f8be01de3138857c22b88d", "hash": "2f7ca32f579baa6b03b4723f1804ca8785a5ffa6a7265758436fe98cadfbf508", "schema_version": "1.0"}
++{"event_id": "20d7917b-a5e8-497a-93c5-0e19e58967a9", "kind": "response_stream_failed", "ts": "2026-03-27T18:52:01.395539Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "2f7ca32f579baa6b03b4723f1804ca8785a5ffa6a7265758436fe98cadfbf508", "hash": "1d299c10cc6d408bb8a70f139e46ad45d06c12bdf68219510e14fb3005e8873c", "schema_version": "1.0"}
++{"event_id": "3bd1b432-6ec2-43c5-bdae-25b65e41f53d", "kind": "response_ws_started", "ts": "2026-03-27T18:52:01.433624Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "1d299c10cc6d408bb8a70f139e46ad45d06c12bdf68219510e14fb3005e8873c", "hash": "e600a1db115512720e90ae275bedb92df5143120c3a229da4d14dc2d3304a4b3", "schema_version": "1.0"}
++{"event_id": "5b0d79b3-9e6b-466d-9907-38dd3246f3af", "kind": "response_ws_completed", "ts": "2026-03-27T18:52:01.441403Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2}}, "decision": null, "prev_hash": "e600a1db115512720e90ae275bedb92df5143120c3a229da4d14dc2d3304a4b3", "hash": "d1fdcaf020b455c219fba33bc2f38b273bf4aee3e3fc82b784b820c14367518b", "schema_version": "1.0"}
++{"event_id": "3b84d60e-3649-40a4-92ba-53c6a5a090f2", "kind": "response_ws_started", "ts": "2026-03-27T18:52:01.774949Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "d1fdcaf020b455c219fba33bc2f38b273bf4aee3e3fc82b784b820c14367518b", "hash": "4392a19e17d9256bfa9ed2055ee57fda86935de2bb64c718ef1b68c0f8f64376", "schema_version": "1.0"}
++{"event_id": "7b9d2bf7-b4d9-491f-8462-41ee8aeeec35", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:52:01.858242Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": null}, "decision": null, "prev_hash": "4392a19e17d9256bfa9ed2055ee57fda86935de2bb64c718ef1b68c0f8f64376", "hash": "dfc4bf9e1d6bed461a5e96e9048baef6d561f51bce351e2424fb958d838aff37", "schema_version": "1.0"}
++{"event_id": "e1cad57f-743e-4e41-9c28-18914cd9037e", "kind": "voice_transcribed", "ts": "2026-03-27T18:52:02.131397Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-7/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "dfc4bf9e1d6bed461a5e96e9048baef6d561f51bce351e2424fb958d838aff37", "hash": "c3360f33e9025b0249393b6591c1c604aadb5565f0d0abce859fa9e6cdd277b8", "schema_version": "1.0"}
++{"event_id": "4498a58d-c3e7-4f8a-88d1-64174a301f5b", "kind": "voice_transcribed", "ts": "2026-03-27T18:52:02.145946Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-7/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "c3360f33e9025b0249393b6591c1c604aadb5565f0d0abce859fa9e6cdd277b8", "hash": "849c0d5ceb39a6904f04b9bb4d29b07abfc836c4b32fb7fd214601e18b8f96d2", "schema_version": "1.0"}
++{"event_id": "476af70d-0de3-4f5a-a226-b99239edecba", "kind": "response_ws_started", "ts": "2026-03-27T18:52:02.191750Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "849c0d5ceb39a6904f04b9bb4d29b07abfc836c4b32fb7fd214601e18b8f96d2", "hash": "27cd32de7df1e8aa656c292cd7e3db72a2f42d314a8be3713ec4d5b1b7c21095", "schema_version": "1.0"}
++{"event_id": "1130e6d4-271c-4be2-ada4-927a0e72ca9a", "kind": "response_ws_completed", "ts": "2026-03-27T18:52:02.200032Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 1, "llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2, "end_to_end_ms": 8}}, "decision": null, "prev_hash": "27cd32de7df1e8aa656c292cd7e3db72a2f42d314a8be3713ec4d5b1b7c21095", "hash": "09bd98825713074ee8d5f64789d6bced8aadcbe7089cd800b2e69c4b02d9ca45", "schema_version": "1.0"}
++{"event_id": "17f58fb8-cfd7-4580-99fc-9a9bef198f61", "kind": "response_ws_started", "ts": "2026-03-27T18:52:02.223418Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "09bd98825713074ee8d5f64789d6bced8aadcbe7089cd800b2e69c4b02d9ca45", "hash": "a3e816f5f765b77c0842d97ccde90f4deb5f687ce79ba54023782c4ef717bdc0", "schema_version": "1.0"}
++{"event_id": "7f249c8c-4184-4919-84fe-6c4ad924deec", "kind": "response_ws_failed", "ts": "2026-03-27T18:52:02.227024Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "a3e816f5f765b77c0842d97ccde90f4deb5f687ce79ba54023782c4ef717bdc0", "hash": "96d1ca22b09b1a296b2296fb246429e887833ef7f633ca63649d9608612f7329", "schema_version": "1.0"}
++{"event_id": "aa51dcf1-0998-41b2-884f-abb6ef55a8ed", "kind": "response_stream_started", "ts": "2026-03-27T18:52:41.908780Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "96d1ca22b09b1a296b2296fb246429e887833ef7f633ca63649d9608612f7329", "hash": "e8191d2c71740d47dc7d7f855292320d4b0be49c0bdcfcce8181f5db9ab9b838", "schema_version": "1.0"}
++{"event_id": "d66ba058-a8d5-4552-be0f-36dc9d67df1a", "kind": "response_stream_completed", "ts": "2026-03-27T18:52:41.912277Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "e8191d2c71740d47dc7d7f855292320d4b0be49c0bdcfcce8181f5db9ab9b838", "hash": "85fb84f901311c6552b8e714eca4f1e01081faf2da14b44d85c6b8da2e602183", "schema_version": "1.0"}
++{"event_id": "da44f047-b0cf-45bd-a835-c50f85ad021d", "kind": "response_stream_started", "ts": "2026-03-27T18:52:41.940863Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "85fb84f901311c6552b8e714eca4f1e01081faf2da14b44d85c6b8da2e602183", "hash": "50ff3208b61cdbfd217fae1f6f4b4dbd3983fed49d56d7075e26d80ad0f79d01", "schema_version": "1.0"}
++{"event_id": "92721b07-5d9e-45ea-9470-9bc1bc892112", "kind": "response_stream_failed", "ts": "2026-03-27T18:52:41.942358Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "50ff3208b61cdbfd217fae1f6f4b4dbd3983fed49d56d7075e26d80ad0f79d01", "hash": "9a25c97a3168037dc90f42a74f482712a8dc5f7532688dc19a14e318729c6fe3", "schema_version": "1.0"}
++{"event_id": "bdee20ae-e11a-4032-9979-a7f63d7766ea", "kind": "response_ws_started", "ts": "2026-03-27T18:52:41.970957Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "9a25c97a3168037dc90f42a74f482712a8dc5f7532688dc19a14e318729c6fe3", "hash": "c8f2b4921b338d3c7835fe8f0ba032084ab7515ce3a5af09c520392c10afe329", "schema_version": "1.0"}
++{"event_id": "f7033460-cd20-4099-8f03-c899334fcc64", "kind": "response_ws_completed", "ts": "2026-03-27T18:52:41.979108Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "c8f2b4921b338d3c7835fe8f0ba032084ab7515ce3a5af09c520392c10afe329", "hash": "f7059e75aaf4b4aa9162a2ee3c0dcb9da01dcd42547e00c6f358b8102b1a95d4", "schema_version": "1.0"}
++{"event_id": "c8859690-cf88-4d03-b4ad-8db848a5767b", "kind": "response_ws_started", "ts": "2026-03-27T18:52:42.326235Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "f7059e75aaf4b4aa9162a2ee3c0dcb9da01dcd42547e00c6f358b8102b1a95d4", "hash": "851ce8e20069d1a85456d2aef26b5bbc7ecaf0fab8f1dfd42e51bb719f873f4b", "schema_version": "1.0"}
++{"event_id": "18a3e370-4285-4087-8aa8-2448a5028573", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:52:42.410238Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": null}, "decision": null, "prev_hash": "851ce8e20069d1a85456d2aef26b5bbc7ecaf0fab8f1dfd42e51bb719f873f4b", "hash": "14c72e9d40b9fabd96516c3715e43ce4901d710fa1b49dbbec92bea817801e2d", "schema_version": "1.0"}
++{"event_id": "2b0ea394-b83e-4a8c-86ce-6021198cc278", "kind": "voice_transcribed", "ts": "2026-03-27T18:52:42.663578Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-8/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "14c72e9d40b9fabd96516c3715e43ce4901d710fa1b49dbbec92bea817801e2d", "hash": "1e5f3c7aba7f61cb492e96e037d7dcf38294059548bf2b4be86b9eddb8f24385", "schema_version": "1.0"}
++{"event_id": "9f08bdb4-9c98-4136-819d-077a0cfba28a", "kind": "voice_transcribed", "ts": "2026-03-27T18:52:42.679634Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-8/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "1e5f3c7aba7f61cb492e96e037d7dcf38294059548bf2b4be86b9eddb8f24385", "hash": "b21788195370d6762c61db5f76691ab744eaf4986b0334cf916e2c8118dc49b6", "schema_version": "1.0"}
++{"event_id": "83323082-7366-4453-9f23-4f938c37770e", "kind": "response_ws_started", "ts": "2026-03-27T18:52:42.725821Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "b21788195370d6762c61db5f76691ab744eaf4986b0334cf916e2c8118dc49b6", "hash": "bc775ea15a6a0325a462f9ef1c73ee63572e40a6388df7c5c8297a5a8721008e", "schema_version": "1.0"}
++{"event_id": "513b3510-7cc0-4f49-9579-4cdb57e1c79c", "kind": "response_ws_completed", "ts": "2026-03-27T18:52:42.732944Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 1, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 9}}, "decision": null, "prev_hash": "bc775ea15a6a0325a462f9ef1c73ee63572e40a6388df7c5c8297a5a8721008e", "hash": "60a0e0d4fc58948ee7cb76c609cf60ff89519ba5cc53c9bfce0fd88de7d45a73", "schema_version": "1.0"}
++{"event_id": "a627ce69-61a8-491e-8bc5-c9c25d458e1e", "kind": "response_ws_started", "ts": "2026-03-27T18:52:42.755800Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "60a0e0d4fc58948ee7cb76c609cf60ff89519ba5cc53c9bfce0fd88de7d45a73", "hash": "b54310f3f6f115cc99c8df0f18f333fdc011e609d8f070a9247e6ba28e55d47a", "schema_version": "1.0"}
++{"event_id": "305dfdd8-cfde-456d-9c88-e9979e1ccf66", "kind": "response_ws_failed", "ts": "2026-03-27T18:52:42.759007Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "b54310f3f6f115cc99c8df0f18f333fdc011e609d8f070a9247e6ba28e55d47a", "hash": "85eeb9e30cdaf08acd9ce8c1b7cecc1af6cc7793a9d8bc246cff1ed6ed9a0742", "schema_version": "1.0"}
++{"event_id": "90df2ef0-cce1-46e8-8656-8a370bfd459a", "kind": "response_stream_started", "ts": "2026-03-27T18:53:21.109108Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "85eeb9e30cdaf08acd9ce8c1b7cecc1af6cc7793a9d8bc246cff1ed6ed9a0742", "hash": "373b91155c3997f03aab6b60aa3da4861b7e3f6a0ba7a49b24cde7e9b174c389", "schema_version": "1.0"}
++{"event_id": "3cd8c4d1-05c5-493a-9a6d-d3f222740c8b", "kind": "response_stream_completed", "ts": "2026-03-27T18:53:21.113770Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "373b91155c3997f03aab6b60aa3da4861b7e3f6a0ba7a49b24cde7e9b174c389", "hash": "07e2ae91987eb7f8dff18f0404fda96fd97df3364c74d8f554d7f3097c62d110", "schema_version": "1.0"}
++{"event_id": "9b864832-c6de-498f-b36d-fa2336af3bb1", "kind": "response_stream_started", "ts": "2026-03-27T18:53:21.143152Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "07e2ae91987eb7f8dff18f0404fda96fd97df3364c74d8f554d7f3097c62d110", "hash": "4a2fad4268f78942ef63bc5eb38cb78fdebb51dd26f700df45c844b9cd8b81ab", "schema_version": "1.0"}
++{"event_id": "9bae63d1-510c-4b0b-81cb-43a8282c0b23", "kind": "response_stream_failed", "ts": "2026-03-27T18:53:21.144559Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "4a2fad4268f78942ef63bc5eb38cb78fdebb51dd26f700df45c844b9cd8b81ab", "hash": "3a9f589f3f9fa7dd0a42b7cc5545070c9941076df9403701dc6763c1c7476e5d", "schema_version": "1.0"}
++{"event_id": "0586c76f-b4d0-4fc4-956a-8c885570537e", "kind": "response_ws_started", "ts": "2026-03-27T18:53:21.175035Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "3a9f589f3f9fa7dd0a42b7cc5545070c9941076df9403701dc6763c1c7476e5d", "hash": "b560a34d1bd5e1471bec405ff4747c3739de4265cd15ad006a93e1b330a8ea57", "schema_version": "1.0"}
++{"event_id": "4d2d9fd6-d0cd-4baf-8cc9-0e190c55f48c", "kind": "response_ws_completed", "ts": "2026-03-27T18:53:21.180533Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "b560a34d1bd5e1471bec405ff4747c3739de4265cd15ad006a93e1b330a8ea57", "hash": "bd83ee48a4b940083581e9ed8a5110482232ea380d3c1d2c9d292f52f929e834", "schema_version": "1.0"}
++{"event_id": "ff82c715-cf36-4f6f-9d33-dc161471d550", "kind": "response_ws_started", "ts": "2026-03-27T18:53:21.584838Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "bd83ee48a4b940083581e9ed8a5110482232ea380d3c1d2c9d292f52f929e834", "hash": "411fae3c0a858b3ef1466fe3d164d6c25d57100c4fed255417e47da255d594ac", "schema_version": "1.0"}
++{"event_id": "1d04462a-664d-4a72-8cb6-860eb208a461", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:53:21.670228Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": null}, "decision": null, "prev_hash": "411fae3c0a858b3ef1466fe3d164d6c25d57100c4fed255417e47da255d594ac", "hash": "492da723bf011bd8dfb965f40371def37ba898787b4bfff6f3b7781d9a2c4673", "schema_version": "1.0"}
++{"event_id": "d15af307-2d40-4479-bdc4-41485f59c2ad", "kind": "voice_transcribed", "ts": "2026-03-27T18:53:21.949783Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-9/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "492da723bf011bd8dfb965f40371def37ba898787b4bfff6f3b7781d9a2c4673", "hash": "ce4532b145b5fb8c14f1a1498229c286200f0e59d987c354c9028d27ce984363", "schema_version": "1.0"}
++{"event_id": "227ad3ac-4f52-4860-a599-0c0047a8cb3a", "kind": "voice_transcribed", "ts": "2026-03-27T18:53:21.968316Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-9/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "ce4532b145b5fb8c14f1a1498229c286200f0e59d987c354c9028d27ce984363", "hash": "b64c5d6d886577e864faab73e04e4fbd7f36d9abddd7416e5ecf775e8c8ae16b", "schema_version": "1.0"}
++{"event_id": "abb34bbd-e7b0-44e3-aaf0-30c0053436e7", "kind": "response_ws_started", "ts": "2026-03-27T18:53:22.017662Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "b64c5d6d886577e864faab73e04e4fbd7f36d9abddd7416e5ecf775e8c8ae16b", "hash": "d7ac7a7f9e2a2be7b679da16f53bc05538c9f57d30d9b922c13771ca9c79413b", "schema_version": "1.0"}
++{"event_id": "8429a477-18cc-4f70-a80c-66d909b4305c", "kind": "response_ws_completed", "ts": "2026-03-27T18:53:22.025013Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 2, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 9}}, "decision": null, "prev_hash": "d7ac7a7f9e2a2be7b679da16f53bc05538c9f57d30d9b922c13771ca9c79413b", "hash": "ecce698c9c3e6ef8ec1045aa6a8dc7ba9ecdb1362d82bdbc8607b15e14bd7804", "schema_version": "1.0"}
++{"event_id": "4edaf735-b416-4753-b093-ce9c5b46d0a3", "kind": "response_ws_started", "ts": "2026-03-27T18:53:22.052314Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "ecce698c9c3e6ef8ec1045aa6a8dc7ba9ecdb1362d82bdbc8607b15e14bd7804", "hash": "b191d18f8ac3c245af202368dfaa53ce58ff7a468b3222a1d8100b33ea5822b0", "schema_version": "1.0"}
++{"event_id": "8bad6ab7-5fd1-46d9-8cb0-c94ba3aa1ffb", "kind": "response_ws_failed", "ts": "2026-03-27T18:53:22.055690Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "b191d18f8ac3c245af202368dfaa53ce58ff7a468b3222a1d8100b33ea5822b0", "hash": "fdbcf2cf24ee6e79c173ec68402f3e2870478fd356435b57b3c305a288a790dd", "schema_version": "1.0"}
++{"event_id": "f87ae00c-af6b-4904-985b-006c72122637", "kind": "response_stream_started", "ts": "2026-03-27T18:54:00.836939Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "fdbcf2cf24ee6e79c173ec68402f3e2870478fd356435b57b3c305a288a790dd", "hash": "b92ae7cc258ef8d009453bb362100e7932b728008de6fd0c7f1319307ca002de", "schema_version": "1.0"}
++{"event_id": "1e441732-08bb-4097-93fc-7c8ad260cc8c", "kind": "response_stream_completed", "ts": "2026-03-27T18:54:00.840962Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "b92ae7cc258ef8d009453bb362100e7932b728008de6fd0c7f1319307ca002de", "hash": "e828af5af8aa72067609e67929264d05ce65b32d8e48026f5e2cdca640beca0b", "schema_version": "1.0"}
++{"event_id": "47145f0a-0be9-422c-8a37-c357a605e7a4", "kind": "response_stream_started", "ts": "2026-03-27T18:54:00.869515Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "e828af5af8aa72067609e67929264d05ce65b32d8e48026f5e2cdca640beca0b", "hash": "df0e915363538754dd60971af8ca2b7887b04517de1413bc6db5c05ce1fc10cf", "schema_version": "1.0"}
++{"event_id": "1834d448-5f07-40af-9bb9-f68c3ba85ef1", "kind": "response_stream_failed", "ts": "2026-03-27T18:54:00.871517Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "df0e915363538754dd60971af8ca2b7887b04517de1413bc6db5c05ce1fc10cf", "hash": "b5389bfa1354915328aaa0cbe154486f3d1852442c7ebf16bf0101ff30018814", "schema_version": "1.0"}
++{"event_id": "86214b4d-6456-45ff-98e1-5b529119c59e", "kind": "response_ws_started", "ts": "2026-03-27T18:54:00.904053Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "b5389bfa1354915328aaa0cbe154486f3d1852442c7ebf16bf0101ff30018814", "hash": "9b43308b22692f6e4886d958b3fe2133484db75f8b9c905f2a4b0fee14da97e1", "schema_version": "1.0"}
++{"event_id": "8fc0a453-698a-495a-bda6-f1e2b219d82e", "kind": "response_ws_completed", "ts": "2026-03-27T18:54:00.910581Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2}}, "decision": null, "prev_hash": "9b43308b22692f6e4886d958b3fe2133484db75f8b9c905f2a4b0fee14da97e1", "hash": "c2daaf8e518b894b96027d0c5e461e6321e7f0a9015aab329665a2cbffed446c", "schema_version": "1.0"}
++{"event_id": "8b5d88f0-d2ff-49dc-b802-db385386757e", "kind": "response_ws_started", "ts": "2026-03-27T18:54:01.292215Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "c2daaf8e518b894b96027d0c5e461e6321e7f0a9015aab329665a2cbffed446c", "hash": "294ebd696a46105539e84d54e9f3b615cbd552f768268a863f0a7b280ad3851d", "schema_version": "1.0"}
++{"event_id": "cd0253f2-f862-49f9-b179-328274fb9943", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:54:01.377213Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": null}, "decision": null, "prev_hash": "294ebd696a46105539e84d54e9f3b615cbd552f768268a863f0a7b280ad3851d", "hash": "f8aaa24db8a0ee6adac471e55319721efb92fb5ac450e0134df3c4f84f23287b", "schema_version": "1.0"}
++{"event_id": "98f54069-5509-49ad-9c10-f6b35709dc12", "kind": "voice_transcribed", "ts": "2026-03-27T18:54:01.638112Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-10/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "f8aaa24db8a0ee6adac471e55319721efb92fb5ac450e0134df3c4f84f23287b", "hash": "4993faf13ccff9afda57166e9c3ef637c9f73a7d3dec2ebc135f50ca2377fc69", "schema_version": "1.0"}
++{"event_id": "9cd57364-27ce-45fe-8b64-b4daa9270fa4", "kind": "voice_transcribed", "ts": "2026-03-27T18:54:01.656483Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-10/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "4993faf13ccff9afda57166e9c3ef637c9f73a7d3dec2ebc135f50ca2377fc69", "hash": "51fc7b97e681e91fb0177314b97096964aa5ff746adfb975f10591eb4730a280", "schema_version": "1.0"}
++{"event_id": "4b49ac8c-0090-48ec-88e8-72cda2902050", "kind": "response_ws_started", "ts": "2026-03-27T18:54:01.701781Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "51fc7b97e681e91fb0177314b97096964aa5ff746adfb975f10591eb4730a280", "hash": "0a664e152e7ec7f52701b2a34433bb35acaca2566f1fb6f1f7c24e544e0ff9e1", "schema_version": "1.0"}
++{"event_id": "3ef37fb1-be82-41f1-a479-9ba02d8efe73", "kind": "response_ws_completed", "ts": "2026-03-27T18:54:01.708985Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 2, "llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2, "end_to_end_ms": 9}}, "decision": null, "prev_hash": "0a664e152e7ec7f52701b2a34433bb35acaca2566f1fb6f1f7c24e544e0ff9e1", "hash": "30c1470ffe6c4c76cfa3e6f5a9a243d5dec8d5960fafa61bd06a54dd6ef35221", "schema_version": "1.0"}
++{"event_id": "28aed486-8e16-48d5-8358-e01718955985", "kind": "response_ws_started", "ts": "2026-03-27T18:54:01.733449Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "30c1470ffe6c4c76cfa3e6f5a9a243d5dec8d5960fafa61bd06a54dd6ef35221", "hash": "0f1e645706f8aa77f10087b01ebac556b706215b30f00b4d7436ddb4205168bc", "schema_version": "1.0"}
++{"event_id": "dab36b3a-5cfc-4011-b447-a04478c6c9be", "kind": "response_ws_failed", "ts": "2026-03-27T18:54:01.736778Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "0f1e645706f8aa77f10087b01ebac556b706215b30f00b4d7436ddb4205168bc", "hash": "a34ec91b2cc2352fd26f7e15ebeb2c843dd99941532cf576cfa1fe200123b2e4", "schema_version": "1.0"}
++{"event_id": "f8a91553-a144-4bbc-b68e-a2152bd29dcf", "kind": "response_ws_started", "ts": "2026-03-27T18:54:43.436112Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "a34ec91b2cc2352fd26f7e15ebeb2c843dd99941532cf576cfa1fe200123b2e4", "hash": "8a30abb8e6ae1d200cb4ff2d07ffae9549e406d533365e501fc2cb72f80cc007", "schema_version": "1.0"}
++{"event_id": "33d6f716-5e63-41b6-9bcf-8db6aafb3674", "kind": "response_ws_completed", "ts": "2026-03-27T18:54:43.442304Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "8a30abb8e6ae1d200cb4ff2d07ffae9549e406d533365e501fc2cb72f80cc007", "hash": "54ecb314dee3e6cac23afaec5a4ba7bdb5ece8d19436ec69d94f1e136e1a5897", "schema_version": "1.0"}
++{"event_id": "e7c306ab-7bca-447a-8021-de128e9feb0a", "kind": "response_ws_started", "ts": "2026-03-27T18:55:20.817548Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "54ecb314dee3e6cac23afaec5a4ba7bdb5ece8d19436ec69d94f1e136e1a5897", "hash": "e9fca8e4ba1cc9cf18d8a2e7bae286e920ba95a10bf26f21e7d0428cc56d5316", "schema_version": "1.0"}
++{"event_id": "6211b4be-78f9-4585-b806-795f6430b15a", "kind": "response_ws_completed", "ts": "2026-03-27T18:55:20.824482Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 2, "llm_total_ms": 2}}, "decision": null, "prev_hash": "e9fca8e4ba1cc9cf18d8a2e7bae286e920ba95a10bf26f21e7d0428cc56d5316", "hash": "0f7aedcd6b803716a781ed757a6e81751bc4ddc8c3648e617ca0634b38d9d572", "schema_version": "1.0"}
++{"event_id": "9cbc3d95-0ae7-42b7-a77b-0e94fe7bedba", "kind": "response_ws_started", "ts": "2026-03-27T18:55:20.856902Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "0f7aedcd6b803716a781ed757a6e81751bc4ddc8c3648e617ca0634b38d9d572", "hash": "f6658fb2290643a993005a7c4469875c6a753e53994042b3c67f2b75c13438ae", "schema_version": "1.0"}
++{"event_id": "80bbf34b-f7e2-4184-ba23-3525c25d9e02", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:55:20.938736Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": "user_interrupt"}, "decision": null, "prev_hash": "f6658fb2290643a993005a7c4469875c6a753e53994042b3c67f2b75c13438ae", "hash": "8a23666558dffa489ad36f7951e35e5e2277ce774d126631a92b4874b240f806", "schema_version": "1.0"}
++{"event_id": "82753703-4d97-4071-af3a-d8e00717fefc", "kind": "response_ws_started", "ts": "2026-03-27T18:55:21.317513Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "8a23666558dffa489ad36f7951e35e5e2277ce774d126631a92b4874b240f806", "hash": "18617f5783a1f7c221ce165f37f4a3e9339cbd7160f686d315a4b7d7416737b0", "schema_version": "1.0"}
++{"event_id": "f22de90b-3785-4928-807a-29319c781994", "kind": "response_ws_completed", "ts": "2026-03-27T18:55:21.321797Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 2, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 8}}, "decision": null, "prev_hash": "18617f5783a1f7c221ce165f37f4a3e9339cbd7160f686d315a4b7d7416737b0", "hash": "33e1bb4a24f2f5f224a9e9ea20eb98bc62dbdb61462df5ded7607e1baf78128c", "schema_version": "1.0"}
++{"event_id": "1af17794-3f87-4d2d-b3dc-d9fe31f1017d", "kind": "response_ws_started", "ts": "2026-03-27T18:55:21.349065Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "33e1bb4a24f2f5f224a9e9ea20eb98bc62dbdb61462df5ded7607e1baf78128c", "hash": "33949e8221319e4a3b54ec294376caa1303f9b2dc078344b42e6b0ca3f40df7d", "schema_version": "1.0"}
++{"event_id": "796e7df1-108f-416e-9c93-906cf80dc98f", "kind": "response_ws_failed", "ts": "2026-03-27T18:55:21.352706Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "33949e8221319e4a3b54ec294376caa1303f9b2dc078344b42e6b0ca3f40df7d", "hash": "f1f589abc2e6f2acecca9103e28cc09568d9b0380d97348af2a1cf6c554f20fb", "schema_version": "1.0"}
++{"event_id": "f605350a-9914-4c93-a278-041b931e6af4", "kind": "response_ws_started", "ts": "2026-03-27T18:56:00.532759Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "f1f589abc2e6f2acecca9103e28cc09568d9b0380d97348af2a1cf6c554f20fb", "hash": "99519dcd9007d0cdc69a9d98369047938e8015e28a1da9267b91ded782c852f6", "schema_version": "1.0"}
++{"event_id": "12f1f690-2338-4a70-a105-b32c98d063b2", "kind": "response_ws_completed", "ts": "2026-03-27T18:56:00.538177Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "99519dcd9007d0cdc69a9d98369047938e8015e28a1da9267b91ded782c852f6", "hash": "9ea5f29e7cf3fa8a6ed7ec5f1a72a2e3251db0d54795f44ab852016dc93c1953", "schema_version": "1.0"}
++{"event_id": "c5af8da6-569e-453f-a058-338404c705cf", "kind": "response_ws_started", "ts": "2026-03-27T18:56:00.575102Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "9ea5f29e7cf3fa8a6ed7ec5f1a72a2e3251db0d54795f44ab852016dc93c1953", "hash": "e38081b297a14a6fbfcf216a81af8493ba0a313d5a407eaf8bcad3ccd3319eab", "schema_version": "1.0"}
++{"event_id": "c1e86809-f27e-4a2e-b70f-61f07900ddd6", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:56:00.657797Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": "user_interrupt"}, "decision": null, "prev_hash": "e38081b297a14a6fbfcf216a81af8493ba0a313d5a407eaf8bcad3ccd3319eab", "hash": "66ec377aef5012f7fa05847385c6266ec8851f892433a57a25eb862a53870491", "schema_version": "1.0"}
++{"event_id": "6e6ad642-d176-4da3-95bf-5e51964c1a00", "kind": "response_ws_started", "ts": "2026-03-27T18:56:34.513600Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "66ec377aef5012f7fa05847385c6266ec8851f892433a57a25eb862a53870491", "hash": "46f8ff36931efde7751046e761a0398c60dd2ea19c62bbf7d96001490227b2e7", "schema_version": "1.0"}
++{"event_id": "15178efa-458c-4c85-9393-f410c8550a45", "kind": "response_ws_completed", "ts": "2026-03-27T18:56:34.520900Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 14, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 24}}, "decision": null, "prev_hash": "46f8ff36931efde7751046e761a0398c60dd2ea19c62bbf7d96001490227b2e7", "hash": "5a0c6e0e1e77edf70b1e01dd568b646e16b36a66cb0d113e182472f2fab349e6", "schema_version": "1.0"}
++{"event_id": "c82c5fc6-6629-4646-b73e-e6d0d409b828", "kind": "response_ws_started", "ts": "2026-03-27T18:56:34.555880Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "5a0c6e0e1e77edf70b1e01dd568b646e16b36a66cb0d113e182472f2fab349e6", "hash": "52b3674f9b204a2fa42ce529b97b9bdfa3f0bd4c6d0d2bac8ec5be5ad97f5b26", "schema_version": "1.0"}
++{"event_id": "0981e6cc-3d5c-4492-8c6c-beeec4a5fa34", "kind": "response_ws_failed", "ts": "2026-03-27T18:56:34.560217Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "52b3674f9b204a2fa42ce529b97b9bdfa3f0bd4c6d0d2bac8ec5be5ad97f5b26", "hash": "09631b73d28d2366ec42cb23c87a35a8160350f148e3ea3c3655a83b066389c8", "schema_version": "1.0"}
++{"event_id": "ba56b931-d216-46f7-863b-052807f032e3", "kind": "response_ws_started", "ts": "2026-03-27T18:57:55.892784Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "09631b73d28d2366ec42cb23c87a35a8160350f148e3ea3c3655a83b066389c8", "hash": "3af306ff83a9ef476f400ce5c1889f243771120cf08ebca8df5811c18f3409f3", "schema_version": "1.0"}
++{"event_id": "0876fed6-8745-4214-ba58-56ce0e357339", "kind": "response_ws_completed", "ts": "2026-03-27T18:57:55.915954Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 2, "llm_first_token_ms": 0, "llm_decode_ms": 3, "llm_total_ms": 3, "end_to_end_ms": 27}}, "decision": null, "prev_hash": "3af306ff83a9ef476f400ce5c1889f243771120cf08ebca8df5811c18f3409f3", "hash": "fb366ca3498480597d57ed200375f036b65a395a8e2bc4c60d8ffe00faa5a084", "schema_version": "1.0"}
++{"event_id": "f1a029ad-cc0a-4b7a-97ae-2db54fec1ec0", "kind": "response_ws_started", "ts": "2026-03-27T18:57:55.954955Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "fb366ca3498480597d57ed200375f036b65a395a8e2bc4c60d8ffe00faa5a084", "hash": "966976dd0649ddc18c510399a8af768b33c8bc24e438fac463637f337ee86c8d", "schema_version": "1.0"}
++{"event_id": "307facb9-f982-45fe-90dc-87179ac90aca", "kind": "response_ws_failed", "ts": "2026-03-27T18:57:55.958431Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "966976dd0649ddc18c510399a8af768b33c8bc24e438fac463637f337ee86c8d", "hash": "1b368669d515f25a27776c64dcc9b63359362f46327bcc00ff146973ec6ef60a", "schema_version": "1.0"}
++{"event_id": "fb947a77-a031-4b75-87a4-5006f0d14151", "kind": "response_stream_started", "ts": "2026-03-27T18:58:35.715471Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "1b368669d515f25a27776c64dcc9b63359362f46327bcc00ff146973ec6ef60a", "hash": "7f168db93b558be5ba66e40be759e4f59297642c912066de348e9648e53ff14d", "schema_version": "1.0"}
++{"event_id": "4fba11e7-0c90-4b3a-8e42-88c36fae4d8f", "kind": "response_stream_completed", "ts": "2026-03-27T18:58:35.720325Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "7f168db93b558be5ba66e40be759e4f59297642c912066de348e9648e53ff14d", "hash": "d43976bf7fc033fd8bc12f0c2e68654d0673807e161bd1d8d24a72f0d99dc95d", "schema_version": "1.0"}
++{"event_id": "ca6c3acf-41eb-4307-939d-a9641e0241d0", "kind": "response_stream_started", "ts": "2026-03-27T18:58:35.748271Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "d43976bf7fc033fd8bc12f0c2e68654d0673807e161bd1d8d24a72f0d99dc95d", "hash": "f34ae4767c217bb4d90eec17ee7335df4ef7293e3aa8218652c55814701ac388", "schema_version": "1.0"}
++{"event_id": "6c043bdc-5b30-45c2-8bae-e665feb5742f", "kind": "response_stream_failed", "ts": "2026-03-27T18:58:35.750040Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "f34ae4767c217bb4d90eec17ee7335df4ef7293e3aa8218652c55814701ac388", "hash": "29d2ae47de03be74a506e0ed23995a1c86c6b6bb0859621082bafbbc214a0e34", "schema_version": "1.0"}
++{"event_id": "34c93f6f-4634-40c3-a37d-fbb29d56dbff", "kind": "response_ws_started", "ts": "2026-03-27T18:58:35.776942Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "29d2ae47de03be74a506e0ed23995a1c86c6b6bb0859621082bafbbc214a0e34", "hash": "9e2f1004befd83407cb9cd3e2323275015fcb7cb0d7b4a74c630099e87d27b75", "schema_version": "1.0"}
++{"event_id": "bc7555f7-c43e-4a8e-a888-3752fb1b092d", "kind": "response_ws_completed", "ts": "2026-03-27T18:58:35.782235Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "9e2f1004befd83407cb9cd3e2323275015fcb7cb0d7b4a74c630099e87d27b75", "hash": "052da97fa14f0c8c81aa3367f09e76793316bdad4482e7558c9042e13e6b9ea0", "schema_version": "1.0"}
++{"event_id": "7e8432fe-cd39-4d1e-bb58-e52ffca14d73", "kind": "response_ws_started", "ts": "2026-03-27T18:58:35.815292Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "052da97fa14f0c8c81aa3367f09e76793316bdad4482e7558c9042e13e6b9ea0", "hash": "269e59aa9a7fb8d919a55c4c3f3f28c6e5a71be21fa889890b5c6e491901bf86", "schema_version": "1.0"}
++{"event_id": "fc3050c0-7675-4a67-a031-737e67c00d4e", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:58:35.897956Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": "user_interrupt"}, "decision": null, "prev_hash": "269e59aa9a7fb8d919a55c4c3f3f28c6e5a71be21fa889890b5c6e491901bf86", "hash": "4b06390f049f6e25c7f455bccf028a1cb0a7156107a3406988fc539248236f63", "schema_version": "1.0"}
++{"event_id": "8ed649ce-9625-41d3-8fe4-ada0f4eb0923", "kind": "voice_transcribed", "ts": "2026-03-27T18:58:36.163592Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-17/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "4b06390f049f6e25c7f455bccf028a1cb0a7156107a3406988fc539248236f63", "hash": "90db93326d2fc47c9d52348464102c536c035d1b1de5fe88b44a6e5b548a8855", "schema_version": "1.0"}
++{"event_id": "f0a6eeca-c726-4e2b-8b68-a1a1e8442db5", "kind": "voice_transcribed", "ts": "2026-03-27T18:58:36.179091Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-17/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "90db93326d2fc47c9d52348464102c536c035d1b1de5fe88b44a6e5b548a8855", "hash": "d403314ae46de1085a442b7ea25398c0fbacd8cc998e12969a2f00af5b9e4754", "schema_version": "1.0"}
++{"event_id": "aa873b70-f3a8-4976-bf14-c002e29ccc71", "kind": "response_ws_started", "ts": "2026-03-27T18:58:36.220042Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "d403314ae46de1085a442b7ea25398c0fbacd8cc998e12969a2f00af5b9e4754", "hash": "d396dbc0360e5c00f4be7501da259147e30febd94b4d9fdf29df712ac9a5a9f2", "schema_version": "1.0"}
++{"event_id": "09ee6f12-9751-4384-aece-6099a8429f0c", "kind": "response_ws_completed", "ts": "2026-03-27T18:58:36.225659Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 1, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 8}}, "decision": null, "prev_hash": "d396dbc0360e5c00f4be7501da259147e30febd94b4d9fdf29df712ac9a5a9f2", "hash": "52a8710ba1e319ec6ff90432f3c1181621b489d7105bd024ea1af94bbaf308ef", "schema_version": "1.0"}
++{"event_id": "2c4d10dd-b0e5-4683-ad54-62751f4ea800", "kind": "response_ws_started", "ts": "2026-03-27T18:58:36.257999Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "52a8710ba1e319ec6ff90432f3c1181621b489d7105bd024ea1af94bbaf308ef", "hash": "45baebae6169d9f4523eb7d74e503e9853f94eabb79ba0d1150d478791608c8b", "schema_version": "1.0"}
++{"event_id": "5dc789a9-60a8-4e2b-ae7c-2933c8e32fbb", "kind": "response_ws_failed", "ts": "2026-03-27T18:58:36.261274Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "45baebae6169d9f4523eb7d74e503e9853f94eabb79ba0d1150d478791608c8b", "hash": "d715f3930c66751567488d345a773e063324d54faf47b10c282e5a0275c823cb", "schema_version": "1.0"}
++{"event_id": "f781385b-5901-4cbb-89e8-5aadb08829ab", "kind": "response_stream_started", "ts": "2026-03-27T18:59:20.825545Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "d715f3930c66751567488d345a773e063324d54faf47b10c282e5a0275c823cb", "hash": "2e3cd2331aa7375934f8cd504e24bb886aef40289bef74caa79205fc35ed963f", "schema_version": "1.0"}
++{"event_id": "d8e6adaa-d770-4344-bfcb-181ab09a7b09", "kind": "response_stream_completed", "ts": "2026-03-27T18:59:20.828609Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "2e3cd2331aa7375934f8cd504e24bb886aef40289bef74caa79205fc35ed963f", "hash": "5489e2c0ee37a7f5b27e718a8e3b445f988cdfe2b890f2eea4f7f0e41ef9a542", "schema_version": "1.0"}
++{"event_id": "ed2d299e-e945-4b74-83bf-3539193432c4", "kind": "response_stream_started", "ts": "2026-03-27T18:59:20.854887Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "5489e2c0ee37a7f5b27e718a8e3b445f988cdfe2b890f2eea4f7f0e41ef9a542", "hash": "e40fdb996b9eae872de70c1102143f5a6c8aea04519cf1b79481f2e63d7ec642", "schema_version": "1.0"}
++{"event_id": "f7f8050e-e79f-49ac-950b-a018da36ac45", "kind": "response_stream_failed", "ts": "2026-03-27T18:59:20.856577Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "e40fdb996b9eae872de70c1102143f5a6c8aea04519cf1b79481f2e63d7ec642", "hash": "fb34699ecc48b255d1cd9f105a8491770b366825d9a550827534adfcc7a623e9", "schema_version": "1.0"}
++{"event_id": "5980bae8-d042-41da-b2f8-5116b0e6ca77", "kind": "response_ws_started", "ts": "2026-03-27T18:59:20.888474Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "fb34699ecc48b255d1cd9f105a8491770b366825d9a550827534adfcc7a623e9", "hash": "29bcf472eb197da6903b87bbfcae6f7e461fe23fe182af04d870710ae185e112", "schema_version": "1.0"}
++{"event_id": "cd8df9d3-9b1a-44e2-8913-b54cc402a81f", "kind": "response_ws_completed", "ts": "2026-03-27T18:59:20.893722Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "29bcf472eb197da6903b87bbfcae6f7e461fe23fe182af04d870710ae185e112", "hash": "ac0a945a0f7f26928ed6114da9feda2573057e3d965a8641009039fc72c04631", "schema_version": "1.0"}
++{"event_id": "c538dacf-97ff-4a15-9e65-a0e85af99680", "kind": "response_ws_started", "ts": "2026-03-27T18:59:20.927129Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "ac0a945a0f7f26928ed6114da9feda2573057e3d965a8641009039fc72c04631", "hash": "2bb288ceb3e5bad646c491a96915e24d60f0eab509adea61f25016a132e5166e", "schema_version": "1.0"}
++{"event_id": "1429b111-8f7b-47ac-a928-e465b250fff1", "kind": "response_ws_cancelled", "ts": "2026-03-27T18:59:21.009166Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": "user_interrupt"}, "decision": null, "prev_hash": "2bb288ceb3e5bad646c491a96915e24d60f0eab509adea61f25016a132e5166e", "hash": "6366fef06e361e5c1cfb268fd1da413131f883e7cae2afa6f37e46e8acffb4f5", "schema_version": "1.0"}
++{"event_id": "7a3f7a08-25fd-4be2-8c3c-df84a8e868b5", "kind": "voice_transcribed", "ts": "2026-03-27T18:59:21.299365Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-18/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "6366fef06e361e5c1cfb268fd1da413131f883e7cae2afa6f37e46e8acffb4f5", "hash": "e438fb1ece1c30fbe4f76adf41099cd6e443d30e6f0df62bf44d033c716d6e6b", "schema_version": "1.0"}
++{"event_id": "f51208c9-d993-460b-95ad-f2cb792c90e6", "kind": "voice_transcribed", "ts": "2026-03-27T18:59:21.316754Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-18/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "e438fb1ece1c30fbe4f76adf41099cd6e443d30e6f0df62bf44d033c716d6e6b", "hash": "d0b7040f9fdc9895be0c578c0eb79b5a23c124adbfaa32a925aab27dfd09fbae", "schema_version": "1.0"}
++{"event_id": "5cd4cdb1-d3b9-4a3d-add5-6e72d91eec14", "kind": "response_ws_started", "ts": "2026-03-27T18:59:21.365167Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "d0b7040f9fdc9895be0c578c0eb79b5a23c124adbfaa32a925aab27dfd09fbae", "hash": "d6dde9225a3af2535df11d05d05f0825d58a7e2ab1ae1ad00efa6e42d9a369bb", "schema_version": "1.0"}
++{"event_id": "96e87d8f-1c09-496a-a7d0-c512ba5e38d7", "kind": "response_ws_completed", "ts": "2026-03-27T18:59:21.370565Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 2, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 8}}, "decision": null, "prev_hash": "d6dde9225a3af2535df11d05d05f0825d58a7e2ab1ae1ad00efa6e42d9a369bb", "hash": "ea6d72b1e8a2149a6fa696e7a6b2e7f954b15cb1257e0549a3183968d60b742a", "schema_version": "1.0"}
++{"event_id": "a450b140-2888-47da-85ec-a859161a4b45", "kind": "response_ws_started", "ts": "2026-03-27T18:59:21.405642Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "ea6d72b1e8a2149a6fa696e7a6b2e7f954b15cb1257e0549a3183968d60b742a", "hash": "d180479733654d97d55664e575caf15799f32131a925595ebaa3d334cb0a3603", "schema_version": "1.0"}
++{"event_id": "4a8be4f3-b040-418b-bcf4-5e59725d4584", "kind": "response_ws_failed", "ts": "2026-03-27T18:59:21.408454Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "d180479733654d97d55664e575caf15799f32131a925595ebaa3d334cb0a3603", "hash": "2c615095140967a2db0fb75ae6e8812dbad6fbf30f4e295a538801e2f9ddd444", "schema_version": "1.0"}
++{"event_id": "699c6d14-c9e0-4ebb-9da2-70af22439c23", "kind": "response_stream_started", "ts": "2026-03-27T19:00:01.017858Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "2c615095140967a2db0fb75ae6e8812dbad6fbf30f4e295a538801e2f9ddd444", "hash": "f45193e4d80f272fd703f0668032c3961291243ceab44fc2985ac6b70c665a9f", "schema_version": "1.0"}
++{"event_id": "75179806-dea8-4d9d-8cdc-86eb4ed8148c", "kind": "response_stream_completed", "ts": "2026-03-27T19:00:01.021723Z", "session_id": "stream-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"chunk_count": 2, "reply_chars": 5}, "decision": null, "prev_hash": "f45193e4d80f272fd703f0668032c3961291243ceab44fc2985ac6b70c665a9f", "hash": "3700f22e2def467784fd34eee1ed877a67b0fcb54d13fedbc468e5117108fe2b", "schema_version": "1.0"}
++{"event_id": "1371c4db-f955-4793-bd20-a5d3317642fa", "kind": "response_stream_started", "ts": "2026-03-27T19:00:01.052205Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "3700f22e2def467784fd34eee1ed877a67b0fcb54d13fedbc468e5117108fe2b", "hash": "45b5fe84968205c651725ace7faa0f6d32a17e9543b921df334eebec424ea0ee", "schema_version": "1.0"}
++{"event_id": "5b06b72f-33ae-4f64-b43d-82e6c50e3d6a", "kind": "response_stream_failed", "ts": "2026-03-27T19:00:01.053640Z", "session_id": "stream-err-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"error": "stream exploded"}, "decision": null, "prev_hash": "45b5fe84968205c651725ace7faa0f6d32a17e9543b921df334eebec424ea0ee", "hash": "e236b88fd19569b8611026c08ce81cdd6c96557c3008bd6934b3b1a911354da4", "schema_version": "1.0"}
++{"event_id": "3f8223a3-045f-4e10-bb4d-c76f781e3218", "kind": "response_ws_started", "ts": "2026-03-27T19:00:01.080496Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "e236b88fd19569b8611026c08ce81cdd6c96557c3008bd6934b3b1a911354da4", "hash": "5b442a06918c359a331b62bb2076c324ea2e78bfdf3886bc7db1d33cfd3c7e69", "schema_version": "1.0"}
++{"event_id": "ce21436e-766f-42d3-885c-22eb46cce23a", "kind": "response_ws_completed", "ts": "2026-03-27T19:00:01.086123Z", "session_id": "ws-ok-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 9, "timing_ms": {"llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1}}, "decision": null, "prev_hash": "5b442a06918c359a331b62bb2076c324ea2e78bfdf3886bc7db1d33cfd3c7e69", "hash": "1a69d21703da8f4da9d2d73ca46e9d98067ef527a187236fbec600fda7f1a09d", "schema_version": "1.0"}
++{"event_id": "12e6a805-9dc0-43f9-bb85-61106f4d02e5", "kind": "response_ws_started", "ts": "2026-03-27T19:00:01.117894Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "1a69d21703da8f4da9d2d73ca46e9d98067ef527a187236fbec600fda7f1a09d", "hash": "77982ec061e1b4d2719bec44fe638b6bc3ae8697f893b71aa66dac1bee0f61c4", "schema_version": "1.0"}
++{"event_id": "e945efaf-e1b5-4f08-9be2-a60290f105b4", "kind": "response_ws_cancelled", "ts": "2026-03-27T19:00:01.200709Z", "session_id": "ws-cancel-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"agent_id": "core_assistant", "chunk_count": 1, "partial_reply_chars": 3, "cancel_reason": "user_interrupt"}, "decision": null, "prev_hash": "77982ec061e1b4d2719bec44fe638b6bc3ae8697f893b71aa66dac1bee0f61c4", "hash": "7243daf5854a37c686599e75faaee09707d4e95672751225e5d0312aebcc9bab", "schema_version": "1.0"}
++{"event_id": "fcee4359-4476-4cf5-bc27-092ff545b75a", "kind": "voice_transcribed", "ts": "2026-03-27T19:00:01.444833Z", "session_id": "voice-chat-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"engine": "fake_stt", "model_name": "tiny", "confidence": 0.91, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-19/test_voice_chat_bridges_stt_to0/bridge.wav", "duration_ms": 800, "text_len": 7}, "decision": null, "prev_hash": "7243daf5854a37c686599e75faaee09707d4e95672751225e5d0312aebcc9bab", "hash": "abb040d0e92b76cc6b2643968de0decac580952a5c410f8c6b00ca62bd18bd77", "schema_version": "1.0"}
++{"event_id": "195f4033-389a-4386-a084-b780463f15ab", "kind": "voice_transcribed", "ts": "2026-03-27T19:00:01.461044Z", "session_id": "voice-preview-1", "workspace_id": "default", "persona_id": "core", "public_payload": {"engine": "sidecar_text", "model_name": "sidecar_text", "confidence": 1.0, "language": "zh", "audio_ref": "/tmp/pytest-of-root/pytest-19/test_voice_transcribe_reads_si0/demo.wav", "duration_ms": null, "text_len": 10}, "decision": null, "prev_hash": "abb040d0e92b76cc6b2643968de0decac580952a5c410f8c6b00ca62bd18bd77", "hash": "7b58efef2bf97a380933b9d3dbebe0fddbbbe7b2ab30e1ac0d1650b60da802be", "schema_version": "1.0"}
++{"event_id": "fe3c9fb2-c1a6-4dfa-b734-f6bfd61ee1a6", "kind": "response_ws_started", "ts": "2026-03-27T19:00:01.500085Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "7b58efef2bf97a380933b9d3dbebe0fddbbbe7b2ab30e1ac0d1650b60da802be", "hash": "ccfcc37857b94fb16563d838696e1699f264b41515f9854184aba8462c41ade0", "schema_version": "1.0"}
++{"event_id": "421b6cd4-1397-4c43-bf2d-46471afa0a0d", "kind": "response_ws_completed", "ts": "2026-03-27T19:00:01.504579Z", "session_id": "ws-audio-2", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "work_agent", "chunk_count": 2, "reply_chars": 11, "timing_ms": {"stt_ms": 2, "llm_first_token_ms": 0, "llm_decode_ms": 1, "llm_total_ms": 1, "end_to_end_ms": 7}}, "decision": null, "prev_hash": "ccfcc37857b94fb16563d838696e1699f264b41515f9854184aba8462c41ade0", "hash": "5b0d6780c5f204cda6b244d04b7e50d9f3b766cd035acab2ebdacb924bb348b6", "schema_version": "1.0"}
++{"event_id": "1edd5537-59fc-42c5-a223-fcf3dcb366fe", "kind": "response_ws_started", "ts": "2026-03-27T19:00:01.533127Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "model": "qwen3:4b", "model_alias": "fast_persona", "turn_index": 1}, "decision": null, "prev_hash": "5b0d6780c5f204cda6b244d04b7e50d9f3b766cd035acab2ebdacb924bb348b6", "hash": "d885ae030a62e7c525daf4517a30578b967de51ae94a8f4bab35f460e7e4d48f", "schema_version": "1.0"}
++{"event_id": "28a249ba-2b8c-4443-b7cd-acd84cf76abb", "kind": "response_ws_failed", "ts": "2026-03-27T19:00:01.536048Z", "session_id": "ws-tts-1", "workspace_id": "default", "persona_id": "companion_main", "public_payload": {"agent_id": "core_assistant", "error": "test_ws_chat_tts_events_and_transcript_audio_output.<locals>.fake_synthesize() got an unexpected keyword argument 'speech_style'"}, "decision": null, "prev_hash": "d885ae030a62e7c525daf4517a30578b967de51ae94a8f4bab35f460e7e4d48f", "hash": "372b9770f4ddce4f9dbbade0c6b7e62e996ee7178519c0ec4ae4b8472582bd84", "schema_version": "1.0"}
+diff -ruN orig_my_assistant/my_assistant/.runtime_data/snapshots/session_runtime/s1.json work/my_assistant/.runtime_data/snapshots/session_runtime/s1.json
+--- orig_my_assistant/my_assistant/.runtime_data/snapshots/session_runtime/s1.json	2026-03-27 15:46:20.000000000 +0000
++++ work/my_assistant/.runtime_data/snapshots/session_runtime/s1.json	2026-03-27 19:00:01.004531741 +0000
+@@ -1,28 +1,28 @@
+-{
+-  "scope": "session_runtime",
+-  "key": "s1",
+-  "state": {
+-    "session_id": "s1",
+-    "workspace_id": "default",
+-    "active_persona_id": "core",
+-    "active_agent_id": "core_assistant",
+-    "active_model_alias": "fast_persona",
+-    "active_model_name": "qwen3:4b",
+-    "active_model_tier": "fast",
+-    "turn_count": 11,
+-    "transcript_enabled": false,
+-    "stt_enabled": false,
+-    "tts_enabled": false,
+-    "streaming_enabled": false,
+-    "pending_handoff_to_main": false,
+-    "last_route_reason": "persona=core(主助手); model_alias=fast_persona; tier=fast; reason=default fast tier for ordinary turns",
+-    "last_user_text": "你好",
+-    "last_transcript_id": null,
+-    "last_audio_input_ref": null,
+-    "last_audio_output_ref": null,
+-    "metadata": {}
+-  },
+-  "created_at": "2026-03-27T15:46:20.373173Z",
+-  "base_event_id": null,
+-  "snapshot_version": "1.0"
++{
++  "scope": "session_runtime",
++  "key": "s1",
++  "state": {
++    "session_id": "s1",
++    "workspace_id": "default",
++    "active_persona_id": "core",
++    "active_agent_id": "core_assistant",
++    "active_model_alias": "fast_persona",
++    "active_model_name": "qwen3:4b",
++    "active_model_tier": "fast",
++    "turn_count": 23,
++    "transcript_enabled": false,
++    "stt_enabled": false,
++    "tts_enabled": false,
++    "streaming_enabled": false,
++    "pending_handoff_to_main": false,
++    "last_route_reason": "persona=core(主助手); model_alias=fast_persona; tier=fast; reason=default fast tier for ordinary turns",
++    "last_user_text": "你好",
++    "last_transcript_id": null,
++    "last_audio_input_ref": null,
++    "last_audio_output_ref": null,
++    "metadata": {}
++  },
++  "created_at": "2026-03-27T19:00:01.003583Z",
++  "base_event_id": null,
++  "snapshot_version": "1.0"
+ }
+\ No newline at end of file
+Binary files orig_my_assistant/my_assistant/backend/app/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/__pycache__/bootstrap.cpython-313.pyc and work/my_assistant/backend/app/__pycache__/bootstrap.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/__pycache__/config.cpython-313.pyc and work/my_assistant/backend/app/__pycache__/config.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/__pycache__/main.cpython-313.pyc and work/my_assistant/backend/app/__pycache__/main.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/audio/__pycache__/stt_adapter.cpython-313.pyc and work/my_assistant/backend/app/audio/__pycache__/stt_adapter.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/audio/__pycache__/tts_adapter.cpython-313.pyc and work/my_assistant/backend/app/audio/__pycache__/tts_adapter.cpython-313.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/app/config.py work/my_assistant/backend/app/config.py
+--- orig_my_assistant/my_assistant/backend/app/config.py	2026-03-27 02:43:07.000000000 +0000
++++ work/my_assistant/backend/app/config.py	2026-03-27 18:44:52.707784119 +0000
+@@ -64,6 +64,7 @@
+ FAST_MODEL_NAME = os.getenv("FAST_MODEL_NAME", "qwen3:4b")
+ MAIN_MODEL_NAME = os.getenv("MAIN_MODEL_NAME", OLLAMA_MODEL)
+ DEFAULT_MODEL_ALIAS = os.getenv("DEFAULT_MODEL_ALIAS", "fast_persona")
++OLLAMA_KEEP_ALIVE = os.getenv("OLLAMA_KEEP_ALIVE", "30m")
+ 
+ STT_ENGINE = os.getenv("STT_ENGINE", "auto")
+ STT_MODEL_NAME = os.getenv("STT_MODEL_NAME", "small")
+@@ -72,4 +73,4 @@
+ STT_COMPUTE_TYPE = os.getenv("STT_COMPUTE_TYPE", "int8")
+ 
+ APP_NAME = "Personal Core Assistant v3-min"
+-APP_VERSION = "0.3.8"
++APP_VERSION = "0.3.8.3"
+Binary files orig_my_assistant/my_assistant/backend/app/core/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/core/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/core/__pycache__/glossary.cpython-313.pyc and work/my_assistant/backend/app/core/__pycache__/glossary.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/core/__pycache__/orchestrator.cpython-313.pyc and work/my_assistant/backend/app/core/__pycache__/orchestrator.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/core/__pycache__/router.cpython-313.pyc and work/my_assistant/backend/app/core/__pycache__/router.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/core/__pycache__/session_state.cpython-313.pyc and work/my_assistant/backend/app/core/__pycache__/session_state.cpython-313.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/app/core/glossary.py work/my_assistant/backend/app/core/glossary.py
+--- orig_my_assistant/my_assistant/backend/app/core/glossary.py	2026-03-27 03:28:51.000000000 +0000
++++ work/my_assistant/backend/app/core/glossary.py	2026-03-27 18:57:40.465270594 +0000
+@@ -75,10 +75,22 @@
+             return []
+         lowered = text.lower()
+         matched: list[GlossaryTerm] = []
++        matched_names: set[str] = set()
+         for term in self.terms:
+             keywords = [term.term, *term.aliases]
+             if any(keyword.lower() in lowered for keyword in keywords):
+                 matched.append(term)
++                matched_names.add(term.term)
++
++        if {"Transcript", "Session State", "Persona Registry"} & matched_names:
++            for bootstrap_term in ("4B", "8B"):
++                if bootstrap_term in matched_names:
++                    continue
++                extra = next((item for item in self.terms if item.term == bootstrap_term), None)
++                if extra is not None:
++                    matched.append(extra)
++                    matched_names.add(bootstrap_term)
++
+         return matched[:limit]
+ 
+     def relevant_terms(self, text: str | None = None, limit: int = 6) -> list[GlossaryTerm]:
+diff -ruN orig_my_assistant/my_assistant/backend/app/core/orchestrator.py work/my_assistant/backend/app/core/orchestrator.py
+--- orig_my_assistant/my_assistant/backend/app/core/orchestrator.py	2026-03-27 15:38:50.000000000 +0000
++++ work/my_assistant/backend/app/core/orchestrator.py	2026-03-27 18:56:18.946720439 +0000
+@@ -68,6 +68,35 @@
+     return cleaned
+ 
+ 
++def _looks_latency_feedback(text: str) -> bool:
++    normalized = unicodedata.normalize("NFKC", text or "").lower()
++    return bool(re.search(r"(慢|卡|延迟|lag|latency)", normalized))
++
++
++def _limit_sentence_count(text: str, *, max_sentences: int = 2) -> str:
++    parts = [part.strip() for part in re.split(r"(?<=[。！？!?])", text) if part.strip()]
++    if len(parts) <= max_sentences:
++        return text.strip()
++    return "".join(parts[:max_sentences]).strip()
++
++
++def _shape_companion_reply(*, user_text: str, reply_text: str, prefer_low_latency: bool, input_mode: str) -> str:
++    cleaned = reply_text.strip()
++    if _looks_latency_feedback(user_text):
++        return "嗯，这次体感确实慢了点。我接下来尽量短答，先说重点。"
++
++    if prefer_low_latency or input_mode == "voice":
++        cleaned = re.sub(r"(^|[。！？!?])\s*(哼|欸|诶|呀|唔)～?", r"\1", cleaned).strip()
++        cleaned = re.sub(r"心跳都快飞出屏幕了", "", cleaned)
++        cleaned = re.sub(r"暖乎乎的", "", cleaned)
++        cleaned = re.sub(r"我耳朵可灵了", "我在听", cleaned)
++        cleaned = re.sub(r"你这感觉是错觉啦", "我知道你是在说体感", cleaned)
++        cleaned = re.sub(r"～{2,}", "～", cleaned)
++        cleaned = _limit_sentence_count(cleaned, max_sentences=2)
++        cleaned = re.sub(r"\s+", " ", cleaned).strip(" ，,；;")
++    return cleaned or "我在。"
++
++
+ def _derive_speech_style(*, reply_text: str, prepared: PreparedTurn) -> dict[str, Any]:
+     persona_id = (prepared.persona_id or "").strip().lower()
+     style_tags = []
+@@ -88,11 +117,11 @@
+ 
+     if persona_id == "companion_main" or "tsundere" in style_tags:
+         emotion = "playful_tsundere"
+-        intensity = 0.48 if exclaim_like or question_like else 0.38
+-        pace = 1.06 if prepared.prefer_low_latency else 1.02
+-        pitch = 1.05
+-        warmth = 0.44
+-        ending_softness = 0.62 if soft_like else 0.48
++        intensity = 0.36 if exclaim_like or question_like else 0.30
++        pace = 1.04 if prepared.prefer_low_latency else 1.01
++        pitch = 1.03
++        warmth = 0.50
++        ending_softness = 0.68 if soft_like else 0.58
+     elif soft_like:
+         emotion = "soft_comfort"
+         intensity = 0.34
+@@ -201,8 +230,8 @@
+         memory_context, used_memories = self.memory_retriever.build_context(
+             query=text,
+             ctx=decision_ctx,
+-            limit=(4 if persona_profile.is_omniscient else 3) if prefer_low_latency else (6 if persona_profile.is_omniscient else 5),
+-            max_chars=(900 if persona_profile.is_omniscient else 720) if prefer_low_latency else (1500 if persona_profile.is_omniscient else 1200),
++            limit=(3 if persona_profile.is_omniscient else 2) if prefer_low_latency else (6 if persona_profile.is_omniscient else 5),
++            max_chars=(720 if persona_profile.is_omniscient else 480) if prefer_low_latency else (1500 if persona_profile.is_omniscient else 1200),
+         )
+ 
+         recent_transcript_context = ""
+@@ -210,12 +239,13 @@
+         if self.transcript_store is not None:
+             recent_transcript_context, recent_transcript_items_used = self.transcript_store.render_recent_context(
+                 session_id,
+-                limit=2 if prefer_low_latency else 4,
+-                max_chars=600 if prefer_low_latency else 1200,
++                limit=1 if prefer_low_latency else 4,
++                max_chars=280 if prefer_low_latency else 1200,
+             )
+ 
+-        glossary_text = self.glossary.render_for_prompt(text, limit=6)
+-        glossary_terms_used = self.glossary.matched_term_names(text, limit=6)
++        glossary_limit = 3 if prefer_low_latency else 6
++        glossary_text = self.glossary.render_for_prompt(text, limit=glossary_limit)
++        glossary_terms_used = self.glossary.matched_term_names(text, limit=glossary_limit)
+ 
+         system_parts = [
+             "你是一个本地优先、隐私优先的个人助手核心。",
+@@ -296,9 +326,17 @@
+         reply_text: str,
+         remember: bool = False,
+         auto_candidate: bool = True,
++        llm_options: dict[str, Any] | None = None,
+     ) -> dict:
+         allow_light_emotion = prepared.input_mode == "voice" or prepared.prefer_low_latency
+         reply_text = _soften_voice_reply_text((reply_text or "").strip() or "我不知道。", allow_light_emotion=allow_light_emotion)
++        if prepared.persona_id == "companion_main":
++            reply_text = _shape_companion_reply(
++                user_text=prepared.text,
++                reply_text=reply_text,
++                prefer_low_latency=prepared.prefer_low_latency,
++                input_mode=prepared.input_mode,
++            )
+         speech_style = _derive_speech_style(reply_text=reply_text, prepared=prepared)
+ 
+         memory_command_detected = remember or self._is_explicit_memory_command(prepared.text)
+@@ -512,6 +550,7 @@
+         session_state: SessionState | None = None,
+         prefer_low_latency: bool = True,
+         input_mode: str = "text",
++        llm_options: dict[str, Any] | None = None,
+     ) -> dict:
+         prepared = self.prepare_turn(
+             session_id=session_id,
+@@ -523,7 +562,7 @@
+             prefer_low_latency=prefer_low_latency,
+             input_mode=input_mode,
+         )
+-        result = self.ollama.chat(model=prepared.model_name, messages=prepared.messages)
++        result = self.ollama.chat(model=prepared.model_name, messages=prepared.messages, options=llm_options)
+         reply_text = result.get("message", {}).get("content", "")
+         return self.finalize_turn(
+             prepared=prepared,
+Binary files orig_my_assistant/my_assistant/backend/app/governance/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/governance/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/governance/__pycache__/policy_engine.cpython-313.pyc and work/my_assistant/backend/app/governance/__pycache__/policy_engine.cpython-313.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/app/main.py work/my_assistant/backend/app/main.py
+--- orig_my_assistant/my_assistant/backend/app/main.py	2026-03-27 15:38:50.000000000 +0000
++++ work/my_assistant/backend/app/main.py	2026-03-27 18:55:04.478660682 +0000
+@@ -27,6 +27,7 @@
+     MEMORY_DIR,
+     MODELS_CONFIG_PATH,
+     OLLAMA_BASE_URL,
++    OLLAMA_KEEP_ALIVE,
+     OLLAMA_MODEL,
+     PERSONA_DIR,
+     SNAPSHOT_DIR,
+@@ -122,7 +123,7 @@
+ model_router = ModelRouter.from_yaml(MODELS_CONFIG_PATH)
+ glossary = ProjectGlossary.from_yaml(GLOSSARY_CONFIG_PATH)
+ assistant_router = AssistantRouter(persona_registry=persona_registry, model_router=model_router)
+-ollama = OllamaAdapter(base_url=OLLAMA_BASE_URL, timeout=120)
++ollama = OllamaAdapter(base_url=OLLAMA_BASE_URL, timeout=120, keep_alive=OLLAMA_KEEP_ALIVE)
+ stt = STTAdapter.from_yaml(VOICE_CONFIG_PATH)
+ tts = TTSAdapter.from_yaml(VOICE_CONFIG_PATH)
+ 
+@@ -454,6 +455,11 @@
+             session_state=state,
+             prefer_low_latency=prefer_low_latency,
+             input_mode="audio" if audio_input_ref else "text",
++            llm_options=_llm_options_for_turn(
++                model_name=routing_decision.selected_model_name,
++                prefer_low_latency=prefer_low_latency,
++                input_mode="audio" if audio_input_ref else "text",
++            ),
+         )
+ 
+         transcript_written, transcript_id = _write_transcript_for_turn(
+@@ -527,6 +533,24 @@
+     return {key: int(value) for key, value in values.items() if value is not None}
+ 
+ 
++def _llm_options_for_turn(*, model_name: str, prefer_low_latency: bool, input_mode: str = "text") -> dict[str, Any] | None:
++    lowered = (model_name or "").lower()
++    if not prefer_low_latency:
++        return None
++    options: dict[str, Any] = {
++        "temperature": 0.7,
++        "top_p": 0.9,
++    }
++    if "4b" in lowered:
++        options.update({
++            "num_predict": 96 if input_mode == "voice" else 128,
++            "num_ctx": 2048,
++        })
++    elif input_mode == "voice":
++        options.update({"num_predict": 128})
++    return options
++
++
+ def _audio_extension(audio_format: str | None) -> str:
+     raw = (audio_format or "wav").strip().lower()
+     safe = "".join(ch for ch in raw if ch.isalnum())
+@@ -667,19 +691,6 @@
+                 timing_ms=stt_timing,
+             ).model_dump(mode="json"),
+         )
+-        _publish_ws_event(
+-            loop,
+-            queue,
+-            "perf",
+-            {
+-                "session_id": req.session_id,
+-                "stage": "stt_final",
+-                "timing_ms": stt_timing,
+-                "audio_input_ref": stt_result.audio_ref or str(audio_path),
+-                "engine": stt_result.engine,
+-            },
+-        )
+-
+         if cancel_event is not None and cancel_event.is_set():
+             _publish_ws_event(
+                 loop,
+@@ -875,7 +886,15 @@
+         first_delta_at: float | None = None
+         chunks: list[str] = []
+         chunk_index = 0
+-        for chunk in ollama.stream_chat(model=prepared.model_name, messages=prepared.messages):
++        for chunk in ollama.stream_chat(
++            model=prepared.model_name,
++            messages=prepared.messages,
++            options=_llm_options_for_turn(
++                model_name=prepared.model_name,
++                prefer_low_latency=req.prefer_low_latency,
++                input_mode="audio" if req.audio_input_ref else "text",
++            ),
++        ):
+             if cancel_event.is_set():
+                 break
+             if not chunk:
+@@ -888,18 +907,6 @@
+                     audio_commit_to_first_token_ms=_elapsed_ms(audio_commit_started_at, first_delta_at) if audio_commit_started_at is not None else None,
+                     stt_ms=stt_processing_ms,
+                 )
+-                _publish_ws_event(
+-                    loop,
+-                    queue,
+-                    "perf",
+-                    {
+-                        "session_id": req.session_id,
+-                        "stage": "llm_first_delta",
+-                        "timing_ms": first_delta_timing,
+-                        "agent_id": agent_id,
+-                        "model": routing_decision.selected_model_name,
+-                    },
+-                )
+             chunk_index += 1
+             chunks.append(chunk)
+             _publish_ws_event(loop, queue, "delta", {"chunk_index": chunk_index, "delta": chunk, "session_id": req.session_id})
+@@ -1010,19 +1017,6 @@
+                 "timing_ms": timing_ms,
+             },
+         )
+-        _publish_ws_event(
+-            loop,
+-            queue,
+-            "perf",
+-            {
+-                "session_id": req.session_id,
+-                "stage": "turn_complete",
+-                "timing_ms": timing_ms,
+-                "agent_id": agent_id,
+-                "model": routing_decision.selected_model_name,
+-                "delta_count": chunk_index,
+-            },
+-        )
+         final_payload = _augment_result_with_route(
+             result=result,
+             routing_decision=routing_decision,
+@@ -1543,7 +1537,15 @@
+ 
+             chunks: list[str] = []
+             chunk_index = 0
+-            for chunk in ollama.stream_chat(model=prepared.model_name, messages=prepared.messages):
++            for chunk in ollama.stream_chat(
++                model=prepared.model_name,
++                messages=prepared.messages,
++                options=_llm_options_for_turn(
++                    model_name=prepared.model_name,
++                    prefer_low_latency=req.prefer_low_latency,
++                    input_mode="audio" if req.audio_input_ref else "text",
++                ),
++            ):
+                 if not chunk:
+                     continue
+                 chunk_index += 1
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/classifier.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/classifier.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/cleanup.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/cleanup.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/compactor.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/compactor.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/manager.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/manager.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/policies.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/policies.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/retriever.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/retriever.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/memory/__pycache__/writer.cpython-313.pyc and work/my_assistant/backend/app/memory/__pycache__/writer.cpython-313.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/app/memory/classifier.py work/my_assistant/backend/app/memory/classifier.py
+--- orig_my_assistant/my_assistant/backend/app/memory/classifier.py	2026-03-26 19:31:35.000000000 +0000
++++ work/my_assistant/backend/app/memory/classifier.py	2026-03-27 18:48:41.439689645 +0000
+@@ -39,9 +39,14 @@
+ 
+ 
+ class MemoryClassifier:
+-    PREFERENCE_HINTS = {
+-        "喜欢", "偏好", "默认", "以后", "从现在开始", "回答", "回复", "中文", "英文", "风格",
+-        "详细", "简洁", "直接", "格式", "请用", "习惯", "总是", "尽量",
++    PREFERENCE_STRONG_HINTS = {
++        "喜欢", "偏好", "默认", "以后", "从现在开始", "中文", "英文", "风格",
++        "详细", "简洁", "直接", "格式", "请用", "习惯", "总是", "尽量", "最好",
++    }
++    PREFERENCE_WEAK_HINTS = {"回答", "回复"}
++    EPHEMERAL_FEEDBACK_HINTS = {
++        "有点慢", "太慢", "变慢", "卡", "卡住", "延迟", "体感", "似乎", "感觉", "这次", "今天",
++        "刚刚", "刚才", "本轮", "这一轮", "回复还是有点慢", "反应慢", "速度慢",
+     }
+     FACT_HINTS = {
+         "我是", "我在", "我的项目", "研究", "专业", "学校", "毕业", "长期", "核心", "背景",
+@@ -144,11 +149,17 @@
+             workspace_id=workspace_id,
+         )
+         candidate_rule = get_candidate_rule(classification.kind)
+-        long_enough = len(self._normalize(text)) >= 8
++        normalized = self._normalize(text)
++        long_enough = len(normalized) >= 8
++        stable_preference = True
++        if classification.kind == MemoryKind.PREFERENCE:
++            stable_preference = self._is_preference_candidate_stable(text, normalized)
+         should_capture = (
+             candidate_rule.enabled
+             and classification.confidence >= candidate_rule.min_confidence
+             and long_enough
++            and not self._looks_ephemeral_feedback(text, normalized)
++            and stable_preference
+         )
+         decision = CandidateCaptureDecision(
+             should_capture=should_capture,
+@@ -219,11 +230,15 @@
+         score = 0.18
+         if explicit_save:
+             score += 0.08
+-        if any(token in raw for token in self.PREFERENCE_HINTS):
+-            score += 0.48
+-        if any(token in normalized for token in ["默认", "以后", "从现在开始", "请用", "喜欢", "偏好"]):
++        if any(token in raw for token in self.PREFERENCE_STRONG_HINTS):
++            score += 0.46
++        if any(token in raw for token in self.PREFERENCE_WEAK_HINTS):
++            score += 0.16
++        if any(token in normalized for token in ["默认", "以后", "从现在开始", "请用", "喜欢", "偏好", "习惯"]):
+             score += 0.18
+-        return min(score, 0.95)
++        if self._looks_ephemeral_feedback(raw, normalized):
++            score -= 0.30
++        return min(max(score, 0.0), 0.95)
+ 
+     def _score_fact(self, raw: str, normalized: str, explicit_save: bool) -> float:
+         score = 0.16
+@@ -257,6 +272,20 @@
+             score += 0.16
+         return min(score, 0.88)
+ 
++    def _looks_ephemeral_feedback(self, raw: str, normalized: str) -> bool:
++        lowered = normalized.lower()
++        if any(token in raw for token in self.EPHEMERAL_FEEDBACK_HINTS):
++            return True
++        return bool(re.search(r"(慢|卡|延迟|lag|latency)", lowered)) and bool(re.search(r"(感觉|似乎|这次|今天|刚刚|本轮|这一轮|有点|还是)", lowered))
++
++    def _is_preference_candidate_stable(self, raw: str, normalized: str) -> bool:
++        if self._looks_ephemeral_feedback(raw, normalized):
++            return False
++        stable_markers = ["默认", "以后", "从现在开始", "喜欢", "偏好", "习惯", "请用", "尽量", "最好"]
++        if any(token in raw for token in stable_markers):
++            return True
++        return bool(re.search(r"(中文|英文|风格|格式|详细|简洁).{0,8}(回答|回复|说明)", normalized))
++
+     def _build_rationale(self, kind: MemoryKind, text: str, *, ambiguous: bool, explicit_save: bool) -> str:
+         parts: list[str] = []
+         if explicit_save:
+Binary files orig_my_assistant/my_assistant/backend/app/models/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/models/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/models/__pycache__/ollama_adapter.cpython-313.pyc and work/my_assistant/backend/app/models/__pycache__/ollama_adapter.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/models/__pycache__/router.cpython-313.pyc and work/my_assistant/backend/app/models/__pycache__/router.cpython-313.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/app/models/ollama_adapter.py work/my_assistant/backend/app/models/ollama_adapter.py
+--- orig_my_assistant/my_assistant/backend/app/models/ollama_adapter.py	2026-03-26 21:12:00.000000000 +0000
++++ work/my_assistant/backend/app/models/ollama_adapter.py	2026-03-27 18:44:52.708466280 +0000
+@@ -7,9 +7,24 @@
+ 
+ 
+ class OllamaAdapter:
+-    def __init__(self, base_url: str = "http://localhost:11434/api", timeout: int = 120) -> None:
++    def __init__(
++        self,
++        base_url: str = "http://localhost:11434/api",
++        timeout: int = 120,
++        *,
++        keep_alive: str | None = None,
++        default_options: Optional[dict[str, Any]] = None,
++    ) -> None:
+         self.base_url = base_url.rstrip("/")
+         self.timeout = timeout
++        self.keep_alive = (keep_alive or "").strip() or None
++        self.default_options = dict(default_options or {})
++
++    def _merge_options(self, options: Optional[dict[str, Any]]) -> dict[str, Any] | None:
++        merged = dict(self.default_options)
++        if options:
++            merged.update(options)
++        return merged or None
+ 
+     def chat(
+         self,
+@@ -23,8 +38,11 @@
+             "messages": messages,
+             "stream": False,
+         }
+-        if options:
+-            payload["options"] = options
++        merged_options = self._merge_options(options)
++        if merged_options:
++            payload["options"] = merged_options
++        if self.keep_alive:
++            payload["keep_alive"] = self.keep_alive
+ 
+         req = urllib.request.Request(
+             url=f"{self.base_url}/chat",
+@@ -55,8 +73,11 @@
+             "messages": messages,
+             "stream": True,
+         }
+-        if options:
+-            payload["options"] = options
++        merged_options = self._merge_options(options)
++        if merged_options:
++            payload["options"] = merged_options
++        if self.keep_alive:
++            payload["keep_alive"] = self.keep_alive
+ 
+         req = urllib.request.Request(
+             url=f"{self.base_url}/chat",
+Binary files orig_my_assistant/my_assistant/backend/app/observability/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/observability/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/observability/__pycache__/redaction.cpython-313.pyc and work/my_assistant/backend/app/observability/__pycache__/redaction.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/persona/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/persona/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/persona/__pycache__/profile.cpython-313.pyc and work/my_assistant/backend/app/persona/__pycache__/profile.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/persona/__pycache__/registry.cpython-313.pyc and work/my_assistant/backend/app/persona/__pycache__/registry.cpython-313.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/app/persona/profile.py work/my_assistant/backend/app/persona/profile.py
+--- orig_my_assistant/my_assistant/backend/app/persona/profile.py	2026-03-27 15:38:50.000000000 +0000
++++ work/my_assistant/backend/app/persona/profile.py	2026-03-27 18:47:02.914066175 +0000
+@@ -81,9 +81,9 @@
+ 
+         if input_mode == "voice" or prefer_low_latency:
+             parts.append(
+-                "语音模式规则：优先自然短句和直接回答；允许少量轻微情绪化表达，如“啊、呀、哼、欸”或轻一点的调侃；"
++                "语音模式规则：优先自然短句和直接回答；允许少量轻微情绪化表达，如“啊、呀、哼、欸”或很轻的调侃；"
+                 "不要把情绪写成舞台说明，不要输出“（炸毛）”“（轻笑）”“（突然变软）”这类括号旁白；"
+-                "整段最多保留一到两个轻量情绪点，情绪主要通过语气词、停顿感和句尾软化来体现。"
++                "整段最多保留一到两个轻量情绪点，情绪主要通过语气、停顿和句尾软化体现；当用户反馈慢、卡、没听清时，先承认体验问题，不要说成是用户错觉。"
+             )
+             if prefer_low_latency:
+                 parts.append(
+Binary files orig_my_assistant/my_assistant/backend/app/schemas/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/schemas/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/schemas/__pycache__/chat.cpython-313.pyc and work/my_assistant/backend/app/schemas/__pycache__/chat.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/schemas/__pycache__/core.cpython-313.pyc and work/my_assistant/backend/app/schemas/__pycache__/core.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/schemas/__pycache__/system.cpython-313.pyc and work/my_assistant/backend/app/schemas/__pycache__/system.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/schemas/__pycache__/voice.cpython-313.pyc and work/my_assistant/backend/app/schemas/__pycache__/voice.cpython-313.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/app/schemas/chat.py work/my_assistant/backend/app/schemas/chat.py
+--- orig_my_assistant/my_assistant/backend/app/schemas/chat.py	2026-03-27 15:38:50.000000000 +0000
++++ work/my_assistant/backend/app/schemas/chat.py	2026-03-27 18:50:30.488847778 +0000
+@@ -17,6 +17,7 @@
+     prefer_low_latency: bool = Field(default=True, description="是否优先低延迟路由。")
+     tts_enabled: bool = Field(default=False, description="是否在本轮完成后附带 TTS 音频输出。")
+     voice_profile_id: Optional[str] = Field(default=None, description="可选。覆盖默认 voice profile。")
++    audio_input_ref: Optional[str] = Field(default=None, description="可选。若本轮来自音频转写，则记录对应音频引用。")
+     reset_session: bool = Field(default=False, description="为 true 时，先清空该 session 的运行状态再执行本轮。")
+     resume_session: bool = Field(default=True, description="为 true 时，允许从持久化 snapshot 恢复 session。")
+ 
+@@ -122,6 +123,7 @@
+     prefer_low_latency: bool = Field(default=True, description="是否优先低延迟路由。")
+     tts_enabled: bool = Field(default=False, description="是否在本轮完成后附带 TTS 音频输出。")
+     voice_profile_id: Optional[str] = Field(default=None, description="可选。覆盖默认 voice profile。")
++    audio_input_ref: Optional[str] = Field(default=None, description="可选。若本轮来自音频转写，则记录对应音频引用。")
+     reset_session: bool = Field(default=False, description="为 true 时，先清空该 session 的运行状态再执行本轮。")
+     resume_session: bool = Field(default=True, description="为 true 时，允许从持久化 snapshot 恢复 session。")
+     agent_preference: Optional[str] = Field(
+@@ -142,6 +144,7 @@
+     prefer_low_latency: bool = Field(default=True, description="是否优先低延迟路由。")
+     tts_enabled: bool = Field(default=False, description="是否在下一轮完成后附带 TTS 音频输出。")
+     voice_profile_id: Optional[str] = Field(default=None, description="可选。覆盖默认 voice profile。")
++    audio_input_ref: Optional[str] = Field(default=None, description="可选。若本轮来自音频转写，则记录对应音频引用。")
+     reset_session: bool = Field(default=False, description="为 true 时，下一轮实际执行前先清空该 session 的运行状态。")
+     resume_session: bool = Field(default=True, description="为 true 时，下一轮实际执行时允许从 snapshot 恢复。")
+     agent_preference: Optional[str] = Field(default=None, description="预留的能力域 agent 偏好，例如 core / work / vision。")
+@@ -201,6 +204,7 @@
+     prefer_low_latency: bool = Field(default=True, description="自动回复时是否优先低延迟路由。")
+     tts_enabled: bool = Field(default=False, description="自动回复完成后是否附带 TTS 音频输出。")
+     voice_profile_id: Optional[str] = Field(default=None, description="可选。覆盖默认 voice profile。")
++    audio_input_ref: Optional[str] = Field(default=None, description="可选。若本轮来自音频转写，则记录对应音频引用。")
+     reset_session: bool = Field(default=False, description="自动回复前是否先重置该 session。")
+     resume_session: bool = Field(default=True, description="自动回复时是否允许从 snapshot 恢复。")
+     language: Optional[str] = Field(default=None, description="可选。STT 语言提示。")
+Binary files orig_my_assistant/my_assistant/backend/app/storage/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/storage/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/storage/__pycache__/event_log.cpython-313.pyc and work/my_assistant/backend/app/storage/__pycache__/event_log.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/storage/__pycache__/snapshots.cpython-313.pyc and work/my_assistant/backend/app/storage/__pycache__/snapshots.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/storage/__pycache__/transcript_store.cpython-313.pyc and work/my_assistant/backend/app/storage/__pycache__/transcript_store.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/utils/__pycache__/__init__.cpython-313.pyc and work/my_assistant/backend/app/utils/__pycache__/__init__.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/app/utils/__pycache__/system_checks.cpython-313.pyc and work/my_assistant/backend/app/utils/__pycache__/system_checks.cpython-313.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_candidate_memory_v3.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_candidate_memory_v3.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_chat_flow.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_chat_flow.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_chat_stream.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_chat_stream.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_chat_websocket.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_chat_websocket.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_dev_realtime.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_dev_realtime.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_log_redaction.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_log_redaction.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_memory_classifier_v2.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_memory_classifier_v2.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_memory_cleanup_v2.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_memory_cleanup_v2.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_memory_compactor_v2.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_memory_compactor_v2.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_memory_retrieval_cn.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_memory_retrieval_cn.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_memory_write_gate.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_memory_write_gate.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_orchestrator_recent_context.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_orchestrator_recent_context.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_p3_routing_and_transcript.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_p3_routing_and_transcript.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_persona_isolation.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_persona_isolation.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_persona_omniscient_v3.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_persona_omniscient_v3.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_router_complexity_split.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_router_complexity_split.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_session_reset_and_transcripts.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_session_reset_and_transcripts.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_session_runtime_and_transcript_delete.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_session_runtime_and_transcript_delete.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_snapshot_flow.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_snapshot_flow.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_transcript_store.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_transcript_store.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_voice_chat_bridge.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_voice_chat_bridge.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_voice_transcribe_endpoint.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_voice_transcribe_endpoint.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_ws_audio_input.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_ws_audio_input.cpython-313-pytest-9.0.2.pyc differ
+Binary files orig_my_assistant/my_assistant/backend/tests/__pycache__/test_ws_tts.cpython-313-pytest-9.0.2.pyc and work/my_assistant/backend/tests/__pycache__/test_ws_tts.cpython-313-pytest-9.0.2.pyc differ
+diff -ruN orig_my_assistant/my_assistant/backend/tests/test_memory_classifier_v2.py work/my_assistant/backend/tests/test_memory_classifier_v2.py
+--- orig_my_assistant/my_assistant/backend/tests/test_memory_classifier_v2.py	2026-03-26 20:11:16.000000000 +0000
++++ work/my_assistant/backend/tests/test_memory_classifier_v2.py	2026-03-27 18:47:02.919699694 +0000
+@@ -27,3 +27,13 @@
+     assert result.kind == MemoryKind.TASK_STATE
+     assert result.scope == MemoryScope.WORKSPACE
+     assert result.layer == MemoryLayer.SHORT_TERM
++
++
++def test_classifier_feedback_about_latency_is_not_captured_as_preference_candidate():
++    classification, decision = classifier.classify_candidate(
++        "感觉似乎你回复还是有点慢啊",
++        persona_id="companion_main",
++        workspace_id="default",
++    )
++    assert decision.should_capture is False
++    assert classification.should_write is False
+diff -ruN orig_my_assistant/my_assistant/data/personas/companion_main.json work/my_assistant/data/personas/companion_main.json
+--- orig_my_assistant/my_assistant/data/personas/companion_main.json	2026-03-27 15:38:50.000000000 +0000
++++ work/my_assistant/data/personas/companion_main.json	2026-03-27 18:47:02.915136859 +0000
+@@ -7,7 +7,9 @@
+     "语气自然",
+     "先回应感受再回应任务",
+     "语音模式允许少量轻微情绪表达，但不要写成舞台说明",
+-    "语音模式优先把情绪放到语气里，而不是括号动作里"
++    "语音模式优先把情绪放到语气里，而不是括号动作里",
++    "用户指出慢、卡、没听清时，先承认体验问题，再给解决方向",
++    "亲近感要轻，不要用大段夸张比喻抢占主信息"
+   ],
+   "tone_rules": [
+     "亲近",
+@@ -16,7 +18,9 @@
+   "forbidden_rules": [
+     "不要擅自宣称已经切换到主助手，除非路由明确发生",
+     "不要输出“（炸毛）”“（轻笑）”“（突然变软）”这类括号旁白",
+-    "不要为了表演感连续堆叠语气词和感叹词"
++    "不要为了表演感连续堆叠语气词和感叹词",
++    "不要把性能反馈说成用户错觉",
++    "不要用“心跳飞出屏幕”“暖乎乎到冒泡”这类高浓度表演句反复起手"
+   ],
+   "lore": [
+     "负责日常陪聊、轻任务和语音前台交互"
+@@ -44,4 +48,4 @@
+   "voice_profile": {
+     "voice_profile_id": "companion_main_v2"
+   }
+-}
+\ No newline at end of file
++}
+diff -ruN orig_my_assistant/my_assistant/scripts/dev_up.ps1 work/my_assistant/scripts/dev_up.ps1
+--- orig_my_assistant/my_assistant/scripts/dev_up.ps1	2026-03-26 20:11:17.000000000 +0000
++++ work/my_assistant/scripts/dev_up.ps1	2026-03-27 18:47:02.918851417 +0000
+@@ -2,7 +2,8 @@
+     [int]$Port = 8000,
+     [switch]$WithUI,
+     [int]$UiPort = 7860,
+-    [switch]$NoBrowser
++    [switch]$NoBrowser,
++    [switch]$SkipWarmup
+ )
+ 
+ $ErrorActionPreference = "Stop"
+@@ -37,6 +38,28 @@
+ 
+ Write-Host "Backend ready: http://127.0.0.1:$Port"
+ 
++if (-not $SkipWarmup) {
++    $FastModel = if ($env:FAST_MODEL_NAME) { $env:FAST_MODEL_NAME } else { "qwen3:4b" }
++    $OllamaApi = if ($env:OLLAMA_BASE_URL) { $env:OLLAMA_BASE_URL.TrimEnd("/") } else { "http://localhost:11434/api" }
++    try {
++        Write-Host "Prewarming fast model: $FastModel ..."
++        $WarmPayload = @{
++            model = $FastModel
++            messages = @(
++                @{ role = "system"; content = "Warm up the model and reply briefly." },
++                @{ role = "user"; content = "你好" }
++            )
++            stream = $false
++            keep_alive = if ($env:OLLAMA_KEEP_ALIVE) { $env:OLLAMA_KEEP_ALIVE } else { "30m" }
++            options = @{ num_predict = 8; num_ctx = 1024; temperature = 0.2 }
++        } | ConvertTo-Json -Depth 6
++        Invoke-RestMethod -Uri "$OllamaApi/chat" -Method Post -ContentType "application/json" -Body $WarmPayload -TimeoutSec 90 | Out-Null
++        Write-Host "Warmup complete."
++    } catch {
++        Write-Host "Warmup skipped: $($_.Exception.Message)"
++    }
++}
++
+ if (-not $NoBrowser) {
+     Start-Process "http://127.0.0.1:$Port/docs" | Out-Null
+ }

@@ -1,0 +1,73 @@
+from types import SimpleNamespace
+
+from backend.app.runtime.turn_runner import TurnRunner
+from backend.app.core.session_state import SessionState
+from backend.app.control.context_binding import looks_weak_action_progression_request
+from backend.app.models.router import ModelRouter
+from backend.app.control.response_renderer import ResponseRenderer
+
+
+def _new_state() -> SessionState:
+    return SessionState(session_id='test-session')
+
+
+def test_subjectless_next_step_keeps_anchor_topic():
+    state = _new_state()
+    state.set_task_anchor(
+        current_topic='记忆系统',
+        response_mode='task_thread_rescue',
+        task_contract=['先补状态机', '再补测试'],
+        next_expected_step='先补状态机',
+    )
+    topic = TurnRunner._infer_current_topic('那下一步呢？', '先补状态机，然后补测试', 'task_thread_rescue', state)
+    assert topic == '记忆系统'
+
+
+def test_weak_progression_request_advances_across_multiple_steps_without_zai():
+    runner = TurnRunner.__new__(TurnRunner)
+    state = _new_state()
+    state.set_action_plan(steps=['先整理日志', '再修控制器', '最后补测试'])
+    decision = SimpleNamespace(response_mode='continuation_carryover')
+
+    runner._update_action_progression(state=state, user_text='可以，给一下吧。', routing_decision=decision)
+    assert state.current_action_step() == '再修控制器'
+
+    runner._update_action_progression(state=state, user_text='好，继续吧。', routing_decision=decision)
+    assert state.current_action_step() == '最后补测试'
+
+
+def test_weak_progression_request_patterns_cover_ack_plus_directive():
+    assert looks_weak_action_progression_request('可以，给一下吧') is True
+    assert looks_weak_action_progression_request('好，继续吧') is True
+    assert looks_weak_action_progression_request('嗯') is False
+
+
+def test_router_rescues_short_ack_plus_directive_as_task_continuation():
+    router = ModelRouter()
+    state = _new_state()
+    state.set_task_anchor(
+        current_topic='接下来的计划',
+        response_mode='task_thread_rescue',
+        task_contract=['先做 step a', '再做 step b'],
+        next_expected_step='先做 step a',
+    )
+
+    decision = router.route(user_text='可以，给一下吧', session_state=state)
+
+    assert decision.response_mode == 'task'
+    assert decision.triggered_by == 'task_thread_rescue'
+
+
+def test_task_renderer_softens_repeated_keyi_opening():
+    renderer = ResponseRenderer()
+
+    text = renderer.render(
+        persona_id='companion_main',
+        base_answer='可以，你这个可以拆成三层来看：第一层先改 router。',
+        task_mode='task_thread_rescue',
+        persona_scope='task_wrap_only',
+        reasoning_tier='lite',
+    )
+
+    assert text.startswith('可以，这里可以拆成三层')
+    assert '你这个可以' not in text

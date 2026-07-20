@@ -1,0 +1,7 @@
+Apply this as a patch-only overlay onto your existing repo.
+
+Recommended verification commands:
+
+PYTHONPATH=. pytest -q backend/tests/test_context_binding_followup_v2.py
+PYTHONPATH=. pytest -q backend/tests/test_audio_confirmation_rebalance.py
+PYTHONPATH=. pytest -q

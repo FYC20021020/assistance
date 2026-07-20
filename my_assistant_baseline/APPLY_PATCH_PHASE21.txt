@@ -1,0 +1,30 @@
+在已应用第一阶段（Control Plane v1）和第二阶段（Voice Pipeline v1）的代码基线上，按相同相对路径覆盖本包文件。
+
+建议操作步骤（Windows PowerShell）：
+1. 先备份当前工程目录。
+2. 解压本补丁包。
+3. 将 `phase21_patch_bundle/backend/` 下的内容覆盖到你的项目根目录同路径。
+4. 在项目根目录执行：
+
+```powershell
+$env:PYTHONPATH="."
+python -m pytest -q
+```
+
+如果 pytest 全量通过，再启动开发服务做 2.1 手工回归：
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+$env:PYTHONPATH="."
+.\scripts\dev_up.ps1
+```
+
+本补丁聚焦：
+- `reply_clarification / user_correction` 新 mode
+- `correction_ledger` 与上一轮摘要
+- clarification/correction 场景改用 factual transcript context
+- medium anomaly ASR 进入确认
+
+详细测试方法请看：
+- `TEST_PLAN_PHASE21.md`
+- `MANUAL_TEST_EXAMPLES_PHASE21.md`

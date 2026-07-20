@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime state
+.runtime_data/
+.dev/
+
+# Legacy generated runtime folders
+data/logs/
+data/memory/
+data/snapshots/
+data/transcripts/
+data/audio_input/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

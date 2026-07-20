@@ -1,0 +1,16 @@
+stt:
+  engine: faster_whisper
+  model_name: small
+  language: zh
+  device: cuda
+  compute_type: int8
+  beam_size: 1
+  vad_filter: true
+  word_timestamps: false
+
+tts:
+  engine: pyttsx3
+  voice_profile_id: companion_main_v2
+  speech_rate: 180
+  sample_rate: 22050
+  chunk_bytes: 16384

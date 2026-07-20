@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Realtime Dev Console · UTF-8</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; }
+    textarea, input[type=text], select { width: 100%; box-sizing: border-box; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+    .panel { border: 1px solid #ccc; border-radius: 8px; padding: 12px; }
+    #log { white-space: pre-wrap; word-break: break-word; background: #111; color: #ddd; padding: 12px; height: 360px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+    button { margin-right: 8px; margin-top: 6px; }
+    label { display: inline-block; margin-right: 12px; }
+    .muted { color: #666; font-size: 14px; }
+    .status { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h2>Realtime Dev Console</h2>
+  <p>这个页面是开发调试页，不是最终前端。你可以在这里直接测试 WebSocket 文本、取消、音频文件输入、浏览器麦克风输入，以及 TTS 返回音频。</p>
+
+  <div class="row">
+    <div class="panel">
+      <h3>连接</h3>
+      <label>WS 地址 <input id="wsUrl" type="text" value="ws://127.0.0.1:8000/ws/chat"></label>
+      <button onclick="connectWs()">连接</button>
+      <button onclick="disconnectWs()">断开</button>
+    </div>
+    <div class="panel">
+      <h3>会话参数</h3>
+      <label>Session ID <input id="sessionId" type="text" value="dev-ui-1"></label>
+      <label>Persona <input id="personaId" type="text" value="companion_main"></label>
+      <label>Agent 偏好 <input id="agentPref" type="text" value="core"></label>
+      <label><input id="ttsEnabled" type="checkbox"> 启用 TTS</label>
+      <label><input id="autoRespond" type="checkbox" checked> 音频提交后自动回复</label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>文本输入</h3>
+    <textarea id="message" rows="5">请用较详细的方式解释一下当前实时语音助手架构。</textarea>
+    <div>
+      <button id="sendTextBtn" onclick="sendText()">发送文本</button>
+      <button id="cancelBtn" onclick="cancelTurn()">取消当前轮次</button>
+      <button id="pingBtn" onclick="pingWs()">Ping</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>音频输入</h3>
+    <div class="row">
+      <div>
+        <h4>文件输入</h4>
+        <input id="audioFile" type="file" accept="audio/*">
+        <div>
+          <button id="sendAudioFileBtn" onclick="sendAudioFile()">上传音频并提交</button>
+        </div>
+        <p class="muted">适合验证已有音频文件、STT 与自动回复链。</p>
+      </div>
+      <div>
+        <h4>浏览器麦克风输入</h4>
+        <label>分块时长
+          <select id="micChunkMs">
+            <option value="250">250 ms</option>
+            <option value="500" selected>500 ms</option>
+            <option value="1000">1000 ms</option>
+          </select>
+        </label>
+        <div>
+          <button id="startMicBtn" onclick="startMicRecording()">开始录音</button>
+          <button id="stopMicBtn" onclick="stopMicAndCommit()">停止并提交</button>
+        </div>
+        <div style="margin-top:8px; border-top:1px dashed #ccc; padding-top:8px;">
+          <label><input id="autoVadEnabled" type="checkbox" checked> 自动判定开始/结束</label>
+          <label><input id="bargeInEnabled" type="checkbox"> 允许语音打断（实验）</label>
+          <label>唤醒词 <input id="wakeWord" type="text" value="星黎"></label>
+          <label>owner phrase <input id="ownerPhrase" type="text" value=""></label>
+          <label>阈值 <input id="vadThreshold" type="text" value="0.030"></label>
+          <label>静音截止 ms <input id="vadSilenceMs" type="text" value="780"></label>
+          <label>最短语音 ms <input id="vadMinSpeechMs" type="text" value="240"></label>
+          <label>起说触发 ms <input id="vadStartMs" type="text" value="90"></label>
+          <button id="startAutoListenBtn" onclick="startAutoListen()">开始自动监听</button>
+          <button id="stopAutoListenBtn" onclick="stopAutoListen()">停止自动监听</button>
+        </div>
+        <p class="muted">3.9.0-pre1 调整了默认 VAD：更容易抓到短唤醒词句首，并修了页面脚本泄漏。注意：这仍然不是可靠声纹识别；owner phrase 只是文本门控，不等于识别出就是你本人。</p>
+        <div class="status" id="micStatus">麦克风状态：idle</div>
+        <div class="status" id="autoListenStatus">自动监听：off</div>
+        <div class="status" id="turnStatus">交互状态：idle</div>
+        <div class="muted" id="vadHints" style="margin-top:8px; line-height:1.6;">
+          建议：短唤醒词常被吃掉时，先把“起说触发”降到 70~90，把“最短语音”降到 180~240。
+          如果它总是太早截断，再把“静音截止”提到 850~950。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="panel">
+      <h3>事件日志</h3>
+      <div id="log"></div>
+    </div>
+    <div class="panel">
+      <h3>TTS 播放</h3>
+      <audio id="audioPlayer" controls></audio>
+      <div id="ttsMeta"></div>
+    </div>
+  </div>
+
+<script>
+let ws = null;
+let ttsChunks = [];
+let ttsMime = 'audio/wav';
+let mediaRecorder = null;
+let micStream = null;
+let micSequence = 1;
+let micActiveSession = null;
+let micMimeType = '';
+let micAwaitCommit = false;
+let uiTurnBusy = false;
+let uiMicPendingChunks = 0;
+let autoListenEnabled = false;
+let autoListenPendingStart = false;
+let vadAudioContext = null;
+let vadAnalyser = null;
+let vadSourceNode = null;
+let vadRafId = 0;
+let vadSpeechFrames = 0;
+let vadLastVoiceAt = 0;
+let vadStartedAt = 0;
+let vadAboveSince = 0;
+let vadSilenceSince = 0;
+
+function summarizePayload(obj, direction = 'recv') {
+  try {
+    const type = obj?.type || 'unknown';
+    const payload = obj?.payload || {};
+    if (type === 'audio_chunk') {
+      return `[${direction}] audio_chunk session=${payload.session_id || '-'} seq=${payload.sequence ?? '-'} b64=${(payload.chunk_b64 || '').length}`;
+    }
+    if (type === 'tts_chunk') {
+      return `[${direction}] tts_chunk session=${payload.session_id || '-'} chunk=${payload.chunk_index ?? '-'} b64=${(payload.audio_b64 || '').length} last=${payload.is_last ?? false}`;
+    }
+    if (type === 'delta') {
+      const delta = String(payload.delta || '');
+      return `[${direction}] delta #${payload.chunk_index ?? '-'} ${delta.slice(0, 80)}`;
+    }
+    if (type === 'final') {
+      const reply = String(payload?.response?.reply || payload?.partial_reply || '');
+      return `[${direction}] final status=${payload.status || '-'} chars=${reply.length} reply=${reply}`;
+    }
+    if (type === 'error') {
+      return `[${direction}] error ${String(payload.message || '').slice(0, 200)}`;
+    }
+    if (type === 'route') {
+      return `[${direction}] route persona=${payload.persona_id || '-'} model=${payload.model_alias || '-'} tier=${payload.model_tier || '-'} triggered_by=${payload.triggered_by || '-'}`;
+    }
+    if (type === 'state') {
+      return `[${direction}] state busy=${payload.busy} cancelling=${payload.cancelling} turn_active=${payload.turn_active}`;
+    }
+    if (type === 'audio_state') {
+      return `[${direction}] audio_state phase=${payload.phase || '-'} detail=${payload.detail || ''}`;
+    }
+    if (type === 'text_input') {
+      return `[${direction}] text_input session=${payload.session_id || '-'} chars=${String(payload.message || '').length}`;
+    }
+    if (type === 'audio_commit') {
+      return `[${direction}] audio_commit session=${payload.session_id || '-'} auto_respond=${payload.auto_respond}`;
+    }
+    if (type === 'ack') {
+      return `[${direction}] ack mode=${payload.mode || '-'} app=${payload.app || '-'}`;
+    }
+    if (type === 'pong') {
+      return `[${direction}] pong session=${payload.session_id || '-'} agent=${payload.agent_id || '-'}`;
+    }
+    return `[${direction}] ${type} ${JSON.stringify(payload).slice(0, 220)}`;
+  } catch (err) {
+    return `[log_error] summarizePayload failed: ${String(err)}`;
+  }
+}
+
+window.addEventListener('error', (ev) => {
+  log('[js_error] ' + (ev.message || 'unknown'));
+});
+
+function updateUiLocks() {
+  const sendBtn = document.getElementById('sendTextBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const pingBtn = document.getElementById('pingBtn');
+  const fileBtn = document.getElementById('sendAudioFileBtn');
+  const micStartBtn = document.getElementById('startMicBtn');
+  const micStopBtn = document.getElementById('stopMicBtn');
+  const autoListenBtn = document.getElementById('startAutoListenBtn');
+  const autoListenStopBtn = document.getElementById('stopAutoListenBtn');
+  if (sendBtn) sendBtn.disabled = uiTurnBusy;
+  if (fileBtn) fileBtn.disabled = uiTurnBusy;
+  if (micStartBtn) micStartBtn.disabled = autoListenEnabled || (mediaRecorder && mediaRecorder.state !== 'inactive');
+  if (micStopBtn) micStopBtn.disabled = !mediaRecorder || mediaRecorder.state === 'inactive';
+  if (autoListenBtn) autoListenBtn.disabled = autoListenEnabled;
+  if (autoListenStopBtn) autoListenStopBtn.disabled = !autoListenEnabled;
+  if (cancelBtn) cancelBtn.disabled = !uiTurnBusy;
+  if (pingBtn) pingBtn.disabled = false;
+}
+
+function markTurnBusy(busy) {
+  uiTurnBusy = !!busy;
+  updateUiLocks();
+}
+
+function maybeSendMicCommit() {
+  if (!micAwaitCommit) return;
+  if (!micActiveSession) return;
+  if (uiMicPendingChunks > 0) return;
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') return;
+  send({
+    type: 'audio_commit',
+    payload: {
+      ...getCommonPayload(),
+      session_id: micActiveSession,
+      language: 'zh',
+      auto_respond: document.getElementById('autoRespond').checked,
+      wake_word: (document.getElementById('wakeWord')?.value || '').trim() || null,
+      owner_phrase: (document.getElementById('ownerPhrase')?.value || '').trim() || null,
+      require_owner_phrase: !!(document.getElementById('ownerPhrase')?.value || '').trim(),
+    }
+  });
+  micAwaitCommit = false;
+  micActiveSession = null;
+  setMicStatus('commit sent');
+  setTurnStatus(uiTurnBusy ? '已提交，等待上一轮结束' : '已提交，等待识别');
+}
+
+function log(msg) {
+  const el = document.getElementById('log');
+  el.textContent += msg + '\n';
+  el.scrollTop = el.scrollHeight;
+}
+
+function setMicStatus(text) {
+  document.getElementById('micStatus').textContent = '麦克风状态：' + text;
+}
+
+function setAutoListenStatus(text) {
+  const el = document.getElementById('autoListenStatus');
+  if (el) el.textContent = '自动监听：' + text;
+}
+
+function setTurnStatus(text) {
+  const el = document.getElementById('turnStatus');
+  if (el) el.textContent = '交互状态：' + text;
+}
+
+function getVadStartMs() {
+  return Number(document.getElementById('vadStartMs')?.value || '120');
+}
+
+function getCommonPayload() {
+  return {
+    session_id: document.getElementById('sessionId').value.trim(),
+    persona_id: document.getElementById('personaId').value.trim() || 'companion_main',
+    workspace_id: 'default',
+    agent_preference: document.getElementById('agentPref').value.trim() || 'core',
+    enable_transcript: true,
+    prefer_low_latency: true,
+    tts_enabled: document.getElementById('ttsEnabled').checked,
+    reset_session: false,
+    resume_session: true,
+  };
+}
+
+function connectWs() {
+  const url = document.getElementById('wsUrl').value.trim();
+  ws = new WebSocket(url);
+  ws.onopen = () => { log('[open] connected'); setTurnStatus('已连接，等待说话'); updateUiLocks(); };
+  ws.onclose = () => { log('[close] disconnected'); markTurnBusy(false); setTurnStatus('连接已断开'); updateUiLocks(); };
+  ws.onerror = () => log('[error] websocket error');
+  ws.onmessage = (ev) => {
+    const obj = JSON.parse(ev.data);
+    log(summarizePayload(obj, 'recv'));
+    if (obj.type === 'state') {
+      markTurnBusy(!!obj.payload?.busy);
+      if (obj.payload?.busy) setTurnStatus(obj.payload?.cancelling ? '正在取消当前轮次' : '模型处理中');
+      if (obj.payload?.busy === false && (!mediaRecorder || mediaRecorder.state === 'inactive')) {
+        setMicStatus('idle');
+        if (autoListenEnabled) setTurnStatus('已回到监听');
+      }
+    } else if (obj.type === 'audio_state') {
+      const phase = obj.payload?.phase;
+      const detail = obj.payload?.detail || '';
+      if (phase === 'receiving') setTurnStatus(detail || '正在接收音频');
+      else if (phase === 'queued') setTurnStatus(detail || '本轮语音已排队');
+      else if (phase === 'transcribing') setTurnStatus(detail || '正在语音识别');
+      else if (phase === 'preparing_reply') setTurnStatus(detail || '识别完成，准备回复');
+      else if (phase === 'idle' && autoListenEnabled) setTurnStatus(detail || '已回到监听');
+    } else if (obj.type === 'route') {
+      setTurnStatus('已路由，开始回复');
+    } else if (obj.type === 'delta') {
+      setTurnStatus('正在回复');
+    } else if (obj.type === 'final') {
+      if (obj.payload?.busy === false) markTurnBusy(false);
+      setTurnStatus(autoListenEnabled ? '回复完成，继续监听' : '回复完成');
+    } else if (obj.type === 'error') {
+      markTurnBusy(false);
+      const message = String(obj.payload?.message || '未知错误');
+      if (message === 'turn already active') {
+        markTurnBusy(true);
+        setTurnStatus('上一轮仍在进行，等待接管');
+      } else {
+        setTurnStatus('错误：' + message.slice(0, 120));
+      }
+    }
+    if (obj.type === 'tts_start') {
+      ttsChunks = [];
+      ttsMime = obj.payload.mime_type || 'audio/wav';
+      document.getElementById('ttsMeta').textContent = `engine=${obj.payload.engine}, chunks=${obj.payload.chunk_count}, bytes=${obj.payload.total_bytes}`;
+    } else if (obj.type === 'tts_chunk') {
+      const bin = Uint8Array.from(atob(obj.payload.audio_b64), c => c.charCodeAt(0));
+      ttsChunks.push(bin);
+    } else if (obj.type === 'tts_end') {
+      const blob = new Blob(ttsChunks, { type: ttsMime });
+      const url = URL.createObjectURL(blob);
+      const audio = document.getElementById('audioPlayer');
+      audio.src = url;
+      audio.play().catch(() => {});
+    }
+  };
+}
+
+function disconnectWs(reason = 'user_close') {
+  if (!ws) return;
+  try {
+    if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+      ws.close(1000, reason);
+    }
+  } catch (_) {}
+}
+
+function send(obj) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    log('[warn] websocket not connected');
+    return false;
+  }
+  ws.send(JSON.stringify(obj));
+  log(summarizePayload(obj, 'send'));
+  return true;
+}
+
+function sendText() {
+  if (uiTurnBusy) {
+    log('[warn] 当前 turn 仍在进行中，请先等待完成或取消');
+    return;
+  }
+  const message = document.getElementById('message').value;
+  const visibleMessage = String(message || '').replace(/\r?\n/g, '\n');
+  log(`[input] ${visibleMessage}`);
+  send({
+    type: 'text_input',
+    payload: {
+      ...getCommonPayload(),
+      message,
+    }
+  });
+}
+
+function cancelTurn() {
+  send({
+    type: 'cancel_turn',
+    payload: {
+      session_id: document.getElementById('sessionId').value.trim(),
+      reason: 'user_interrupt'
+    }
+  });
+}
+
+function pingWs() {
+  send({ type: 'ping', payload: {} });
+}
+
+function bytesToBase64(uint8) {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < uint8.length; i += chunkSize) {
+    const part = uint8.subarray(i, i + chunkSize);
+    binary += String.fromCharCode.apply(null, part);
+  }
+  return btoa(binary);
+}
+
+function inferAudioFormatFromMime(mimeType) {
+  if (!mimeType) return 'webm';
+  if (mimeType.includes('ogg')) return 'ogg';
+  if (mimeType.includes('wav')) return 'wav';
+  if (mimeType.includes('mp4')) return 'mp4';
+  return 'webm';
+}
+
+async function sendAudioFile() {
+  if (uiTurnBusy) {
+    log('[warn] 当前 turn 忙碌中，暂不接受新的音频文件');
+    return;
+  }
+  const file = document.getElementById('audioFile').files[0];
+  if (!file) {
+    log('[warn] 请先选择音频文件');
+    return;
+  }
+  const sessionId = document.getElementById('sessionId').value.trim();
+  send({
+    type: 'audio_input_start',
+    payload: {
+      session_id: sessionId,
+      audio_format: (file.name.split('.').pop() || 'wav').toLowerCase(),
+      mime_type: file.type || null,
+      reset_buffer: true,
+    }
+  });
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 12000;
+  let offset = 0;
+  let sequence = 1;
+  while (offset < bytes.length) {
+    const part = bytes.slice(offset, offset + chunkSize);
+    const b64 = bytesToBase64(part);
+    send({
+      type: 'audio_chunk',
+      payload: {
+        session_id: sessionId,
+        chunk_b64: b64,
+        sequence,
+      }
+    });
+    offset += chunkSize;
+    sequence += 1;
+  }
+  send({
+    type: 'audio_commit',
+    payload: {
+      ...getCommonPayload(),
+      session_id: sessionId,
+      auto_respond: document.getElementById('autoRespond').checked,
+      wake_word: (document.getElementById('wakeWord')?.value || '').trim() || null,
+      owner_phrase: (document.getElementById('ownerPhrase')?.value || '').trim() || null,
+      require_owner_phrase: !!(document.getElementById('ownerPhrase')?.value || '').trim(),
+    }
+  });
+}
+
+async function startMicRecording() {
+  const bargeInEnabled = !!document.getElementById('bargeInEnabled')?.checked;
+  if (uiTurnBusy && !bargeInEnabled) {
+    log('[warn] 当前 turn 忙碌中；若要边说边抢占，请勾选允许语音打断');
+    return;
+  }
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    log('[warn] 请先连接 WebSocket');
+    return;
+  }
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    log('[warn] 当前已经在录音');
+    return;
+  }
+
+  const sessionId = document.getElementById('sessionId').value.trim();
+  const requestedChunkMs = Number(document.getElementById('micChunkMs').value || '500');
+  const chunkMs = autoListenEnabled ? Math.min(requestedChunkMs, 250) : requestedChunkMs;
+  const preferredMimeTypes = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/ogg;codecs=opus',
+    'audio/ogg',
+  ];
+  const chosenMime = preferredMimeTypes.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+
+  if (!micStream) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      log('[error] 麦克风权限获取失败: ' + err);
+      setMicStatus('permission denied');
+      return;
+    }
+  }
+
+  micSequence = 1;
+  micActiveSession = sessionId;
+  micMimeType = chosenMime;
+  micAwaitCommit = false;
+
+  const startOk = send({
+    type: 'audio_input_start',
+    payload: {
+      session_id: sessionId,
+      audio_format: inferAudioFormatFromMime(chosenMime),
+      mime_type: chosenMime || null,
+      reset_buffer: true,
+    }
+  });
+  if (!startOk) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+    return;
+  }
+
+  try {
+    mediaRecorder = chosenMime ? new MediaRecorder(micStream, { mimeType: chosenMime }) : new MediaRecorder(micStream);
+  } catch (err) {
+    log('[error] MediaRecorder 初始化失败: ' + err);
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+    setMicStatus('recorder init failed');
+    return;
+  }
+
+  mediaRecorder.ondataavailable = async (event) => {
+    if (!event.data || event.data.size === 0) return;
+    if (!micActiveSession) {
+      log('[warn] 丢弃尾部音频块：session_id 为空');
+      return;
+    }
+    uiMicPendingChunks += 1;
+    try {
+      const buffer = await event.data.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      const b64 = bytesToBase64(bytes);
+      send({
+        type: 'audio_chunk',
+        payload: {
+          session_id: micActiveSession,
+          chunk_b64: b64,
+          sequence: micSequence++,
+        }
+      });
+    } finally {
+      uiMicPendingChunks = Math.max(0, uiMicPendingChunks - 1);
+      maybeSendMicCommit();
+    }
+  };
+
+  mediaRecorder.onstart = () => {
+    setMicStatus('recording');
+    setTurnStatus('已开始录音');
+    log('[mic] recording started');
+  };
+
+  mediaRecorder.onstop = async () => {
+    setMicStatus('stopped');
+    setTurnStatus('录音结束，准备提交');
+    log('[mic] recording stopped');
+    if (micStream && !autoListenEnabled) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    maybeSendMicCommit();
+    updateUiLocks();
+  };
+
+  mediaRecorder.onerror = (event) => {
+    log('[error] MediaRecorder error: ' + (event.error?.message || 'unknown'));
+    setMicStatus('error');
+    updateUiLocks();
+  };
+
+  mediaRecorder.start(chunkMs);
+  updateUiLocks();
+}
+
+
+function stopMicAndCommit() {
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    log('[warn] 当前没有正在录音的麦克风会话');
+    return;
+  }
+  micAwaitCommit = true;
+  setMicStatus('stopping');
+  setTurnStatus('检测到句尾，准备提交');
+  mediaRecorder.stop();
+  updateUiLocks();
+}
+
+
+function getVadThreshold() {
+  return Number(document.getElementById('vadThreshold').value || '0.035');
+}
+
+function getVadSilenceMs() {
+  return Number(document.getElementById('vadSilenceMs').value || '850');
+}
+
+function computeRms(analyser) {
+  const buf = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
+  return Math.sqrt(sum / buf.length);
+}
+
+function monitorAutoListen() {
+  if (!autoListenEnabled || !vadAnalyser) return;
+  const rms = computeRms(vadAnalyser);
+  const threshold = getVadThreshold();
+  const now = performance.now();
+  const startMs = getVadStartMs();
+
+  if (rms > threshold) {
+    if (!vadAboveSince) vadAboveSince = now;
+    vadSilenceSince = 0;
+    vadSpeechFrames += 1;
+    vadLastVoiceAt = now;
+  } else {
+    if (!vadSilenceSince) vadSilenceSince = now;
+    vadAboveSince = 0;
+    vadSpeechFrames = Math.max(0, vadSpeechFrames - 1);
+  }
+
+  const bargeInEnabled = !!document.getElementById('bargeInEnabled')?.checked;
+  if (uiTurnBusy && bargeInEnabled && vadAboveSince && (now - vadAboveSince) >= startMs) {
+    cancelTurn();
+    setAutoListenStatus('barge-in requested');
+    setTurnStatus('检测到用户插话，已请求打断');
+    vadSpeechFrames = 0;
+  }
+
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    if (vadAboveSince && (now - vadAboveSince) >= startMs && !autoListenPendingStart) {
+      autoListenPendingStart = true;
+      setTurnStatus(uiTurnBusy ? '检测到说话，等待接管当前轮次' : '检测到说话，准备开始录音');
+      startMicRecording().finally(() => {
+        vadStartedAt = performance.now();
+        vadLastVoiceAt = performance.now();
+        vadSilenceSince = 0;
+        autoListenPendingStart = false;
+      });
+    } else if (!uiTurnBusy) {
+      setTurnStatus('正在监听');
+    }
+  }
+
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    const silenceMs = getVadSilenceMs();
+    const minSpeechMs = Number(document.getElementById('vadMinSpeechMs')?.value || '320');
+    if (rms > threshold) {
+      setTurnStatus('检测到说话');
+    } else if (vadSilenceSince && (now - vadSilenceSince) < silenceMs) {
+      setTurnStatus('检测到句尾，确认是否结束');
+    }
+    if (vadSilenceSince && (now - vadSilenceSince) >= silenceMs && (now - vadStartedAt) >= minSpeechMs) {
+      stopMicAndCommit();
+      vadSpeechFrames = 0;
+      vadAboveSince = 0;
+      vadSilenceSince = 0;
+    }
+  }
+
+  vadRafId = requestAnimationFrame(monitorAutoListen);
+}
+
+async function startAutoListen() {
+  if (autoListenEnabled) return;
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    log('[warn] 请先连接 WebSocket');
+    return;
+  }
+  if (!micStream) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      log('[error] 自动监听获取麦克风失败: ' + err);
+      setAutoListenStatus('permission denied');
+      return;
+    }
+  }
+  vadAudioContext = vadAudioContext || new (window.AudioContext || window.webkitAudioContext)();
+  vadSourceNode = vadAudioContext.createMediaStreamSource(micStream);
+  vadAnalyser = vadAudioContext.createAnalyser();
+  vadAnalyser.fftSize = 1024;
+  vadSourceNode.connect(vadAnalyser);
+  autoListenEnabled = true;
+  vadSpeechFrames = 0;
+  vadLastVoiceAt = performance.now();
+  setAutoListenStatus('listening');
+  setTurnStatus('正在监听');
+  updateUiLocks();
+  monitorAutoListen();
+}
+
+function stopAutoListen() {
+  autoListenEnabled = false;
+  autoListenPendingStart = false;
+  if (vadRafId) cancelAnimationFrame(vadRafId);
+  vadRafId = 0;
+  if (vadSourceNode) { try { vadSourceNode.disconnect(); } catch (_) {} }
+  if (vadAnalyser) { try { vadAnalyser.disconnect(); } catch (_) {} }
+  vadSourceNode = null;
+  vadAnalyser = null;
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    stopMicAndCommit();
+  }
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+  }
+  setAutoListenStatus('off');
+  setTurnStatus('自动监听已关闭');
+  updateUiLocks();
+}
+
+window.addEventListener('beforeunload', () => {
+  try { stopAutoListen(); } catch (_) {}
+  try { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); } catch (_) {}
+  try { disconnectWs('page_unload'); } catch (_) {}
+});
+
+updateUiLocks();
+</script>
+</body>
+</html>

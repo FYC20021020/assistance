@@ -1,0 +1,25 @@
+{
+  "scope": "session_runtime",
+  "key": "route-auto-1",
+  "state": {
+    "session_id": "route-auto-1",
+    "workspace_id": "default",
+    "active_persona_id": "core",
+    "active_model_alias": "main_assistant",
+    "active_model_name": "qwen3:8b",
+    "active_model_tier": "strong",
+    "turn_count": 1,
+    "transcript_enabled": true,
+    "stt_enabled": false,
+    "tts_enabled": false,
+    "streaming_enabled": false,
+    "pending_handoff_to_main": true,
+    "last_route_reason": "persona=core(主助手); model_alias=main_assistant; tier=strong; reason=explicit main-assistant trigger detected",
+    "last_user_text": "请深度分析当前系统的 4B/8B 路由机制，并说明 transcript、session state 和 persona registry 分别起什么作用。",
+    "last_transcript_id": "26a9d5fb-8abd-4a2b-ae11-e6b786e38324",
+    "metadata": {}
+  },
+  "created_at": "2026-03-26T01:14:23.467385Z",
+  "base_event_id": null,
+  "snapshot_version": "1.0"
+}

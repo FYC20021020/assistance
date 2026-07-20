@@ -1,0 +1,14 @@
+2.2 补丁适用前提：
+- 已打第一阶段补丁
+- 已打第二阶段补丁
+- 已打 2.1 补丁
+
+应用方式：
+1. 备份当前工程目录
+2. 将本包内 backend/ 目录按相对路径覆盖到项目根目录
+3. 在项目根目录执行：
+   $env:PYTHONPATH="."
+   python -m pytest -q
+4. 如需只跑本轮新增测试：
+   $env:PYTHONPATH="."
+   python -m pytest -q backend/tests/test_phase22_architecture_grounding.py

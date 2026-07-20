@@ -1,0 +1,31 @@
+第二阶段补丁包（Voice Pipeline v1 / 共享会话状态）
+
+适用前提：
+1. 已经基于 baseline 应用了第一阶段 Control Plane v1 补丁。
+2. 在项目根目录执行覆盖拷贝。
+
+本补丁做了什么：
+- 新增统一 Voice Pipeline：ASR 结果规范化、置信度/确认判定、voice ingress 门控、共享 session input_state 写回
+- 语音与文字继续共用同一份 session/dialogue state，而不是拆成两套上下文
+- /voice/transcribe 和 /voice/chat 改为走统一 voice pipeline
+- WebSocket audio_commit 改为走统一 voice pipeline
+- SessionState 新增 input observation / audio turn helper
+- 补一组 voice->text 共用状态回归测试
+
+涉及文件：
+- backend/app/audio/normalizer.py
+- backend/app/audio/confirmation.py
+- backend/app/audio/turn_taking.py
+- backend/app/audio/asr_pipeline.py
+- backend/app/core/session_state.py
+- backend/app/runtime/turn_runner.py
+- backend/app/main.py
+- backend/tests/test_voice_pipeline_v1.py
+
+建议验证命令：
+
+PowerShell:
+$env:PYTHONPATH="."
+python -m pytest -q
+
+预期：全量测试通过。

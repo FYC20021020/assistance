@@ -1,0 +1,54 @@
+my_assistant 3.8.5 人格基线固化补丁说明
+日期：2026-03-28
+
+版本目标
+- 在 3.8.4 已恢复“人物性主链”的基础上，补上基线固化层。
+- 防止后续接入真实 TTS、记忆治理、工具扩展时，把当前陪伴主角色基线再次漂移掉。
+
+本次补丁核心
+1. 新增人格基线注册表
+   - backend/app/persona/baseline_registry.py
+   - data/personas/baselines/*.json
+   - backend/data/personas/baselines/*.json
+
+2. 新增人格护栏评估器
+   - backend/app/core/persona_guard.py
+   - 可识别 meta reply、通用兜底句、与当前意图明显不匹配的陪伴回复
+   - 高危时自动改写为 persona-aware rescue reply
+
+3. Orchestrator 接入人格基线护栏
+   - backend/app/core/orchestrator.py
+   - finalize_turn() 现在会做 persona_guard 评估
+   - 若出现高危漂移，会记录事件并切回人格化救援回复
+
+4. Transcript 连续性防污染
+   - backend/app/storage/transcript_store.py
+   - 如果某轮 metadata.persona_guard.severity 为 high / critical，则该轮不会进入 recent context
+
+5. ChatResponse 暴露 persona_guard 元数据
+   - backend/app/schemas/chat.py
+   - 方便测试、调试、后续 persona smoke 检查
+
+6. 新增人格健康检查脚本
+   - scripts/persona_smoke.py
+   - 用于快速检查 companion_main / omniscient / core 的基线是否稳定
+
+7. 新增回归测试
+   - backend/tests/test_persona_baseline_guard.py
+
+版本号
+- backend/app/config.py
+- APP_VERSION: 0.3.8.5
+
+建议验证顺序
+1. python -m pytest -q
+2. python scripts/persona_smoke.py --persona companion_main
+3. 本地启动后，人工测试：
+   - 你好啊
+   - 你怎么样了
+   - 刚才你好像有点怪怪的
+   - 我有点烦，陪我聊会儿
+
+当前状态
+- 全量 pytest 已通过。
+- 3.8.5 只做“人格基线固化”，没有提前把真实 TTS 或 3.9 内容混进来。

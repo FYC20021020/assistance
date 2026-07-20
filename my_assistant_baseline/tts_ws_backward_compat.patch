@@ -1,0 +1,46 @@
+--- /tmp/oldpatch/files/backend/app/main.py	2026-03-27 15:57:54.000000000 +0000
++++ /mnt/data/repro/my_assistant/backend/app/main.py	2026-03-27 16:13:01.264245949 +0000
+@@ -3,6 +3,7 @@
+ import asyncio
+ import base64
+ import json
++import inspect
+ import threading
+ import time
+ from dataclasses import dataclass, field
+@@ -567,14 +568,27 @@
+     speech_style: dict[str, Any] | None = None,
+ ) -> tuple[str | None, dict[str, Any] | None]:
+     resolved_voice = _resolve_voice_profile_id(persona_id, voice_profile_id)
+-    tts_result = tts.synthesize(
+-        text,
+-        audio_output_dir=AUDIO_OUTPUT_DIR / "ws" / session_id,
+-        session_id=session_id,
+-        turn_index=turn_index,
+-        voice_profile_id=resolved_voice,
+-        speech_style=speech_style,
+-    )
++    synth_kwargs: dict[str, Any] = {
++        "audio_output_dir": AUDIO_OUTPUT_DIR / "ws" / session_id,
++        "session_id": session_id,
++        "turn_index": turn_index,
++        "voice_profile_id": resolved_voice,
++    }
++    try:
++        synth_signature = inspect.signature(tts.synthesize)
++    except (TypeError, ValueError):
++        synth_signature = None
++    if synth_signature is None or "speech_style" in synth_signature.parameters:
++        synth_kwargs["speech_style"] = speech_style
++    try:
++        tts_result = tts.synthesize(text, **synth_kwargs)
++    except TypeError as exc:
++        message = str(exc)
++        if "speech_style" in synth_kwargs and "speech_style" in message and "unexpected keyword argument" in message:
++            synth_kwargs.pop("speech_style", None)
++            tts_result = tts.synthesize(text, **synth_kwargs)
++        else:
++            raise
+     audio_bytes = tts_result.audio_bytes
+     if not audio_bytes:
+         return None, None

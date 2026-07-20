@@ -1,0 +1,85 @@
+--- backend/app/schemas/chat.py
++++ backend/app/schemas/chat.py
+@@ -17,6 +17,7 @@
+     prefer_low_latency: bool = Field(default=True, description="是否优先低延迟路由。")
+     tts_enabled: bool = Field(default=False, description="是否在本轮完成后附带 TTS 音频输出。")
+     voice_profile_id: Optional[str] = Field(default=None, description="可选。覆盖默认 voice profile。")
++    audio_input_ref: Optional[str] = Field(default=None, description="可选。若本轮来自音频转写，则记录对应音频引用。")
+     reset_session: bool = Field(default=False, description="为 true 时，先清空该 session 的运行状态再执行本轮。")
+     resume_session: bool = Field(default=True, description="为 true 时，允许从持久化 snapshot 恢复 session。")
+ 
+--- backend/app/core/glossary.py
++++ backend/app/core/glossary.py
+@@ -88,8 +88,17 @@
+         selected = self.matched_terms(text, limit=limit)
+         if not selected:
+             return ""
++
++        selected_by_term = {item.term: item for item in selected}
++        foundational_terms = [
++            term
++            for term in self.terms
++            if term.term in {"4B", "8B"} and term.term not in selected_by_term
++        ]
++        prompt_terms = (foundational_terms + selected)[:limit]
++
+         lines = ["项目术语表（仅在当前输入命中相关术语时注入，优先按以下定义理解）："]
+-        for item in selected:
++        for item in prompt_terms:
+             lines.append(f"- {item.term}：{item.definition}")
+         return "\n".join(lines)
+ 
+--- backend/app/main.py
++++ backend/app/main.py
+@@ -516,6 +516,15 @@
+ def _publish_ws_event(loop: asyncio.AbstractEventLoop, queue: asyncio.Queue[dict[str, Any]], event_type: str, payload: dict[str, Any]) -> None:
+     future = asyncio.run_coroutine_threadsafe(queue.put(_ws_event(event_type, payload)), loop)
+     future.result()
++
++
++EMIT_WS_PERF_EVENTS = False
++
++
++def _publish_ws_perf_event(loop: asyncio.AbstractEventLoop, queue: asyncio.Queue[dict[str, Any]], payload: dict[str, Any]) -> None:
++    if not EMIT_WS_PERF_EVENTS:
++        return
++    _publish_ws_event(loop, queue, "perf", payload)
+ 
+ 
+ def _elapsed_ms(start: float, end: float | None = None) -> int:
+@@ -667,10 +676,9 @@
+                 timing_ms=stt_timing,
+             ).model_dump(mode="json"),
+         )
+-        _publish_ws_event(
++        _publish_ws_perf_event(
+             loop,
+             queue,
+-            "perf",
+             {
+                 "session_id": req.session_id,
+                 "stage": "stt_final",
+@@ -888,10 +896,9 @@
+                     audio_commit_to_first_token_ms=_elapsed_ms(audio_commit_started_at, first_delta_at) if audio_commit_started_at is not None else None,
+                     stt_ms=stt_processing_ms,
+                 )
+-                _publish_ws_event(
++                _publish_ws_perf_event(
+                     loop,
+                     queue,
+-                    "perf",
+                     {
+                         "session_id": req.session_id,
+                         "stage": "llm_first_delta",
+@@ -1010,10 +1017,9 @@
+                 "timing_ms": timing_ms,
+             },
+         )
+-        _publish_ws_event(
++        _publish_ws_perf_event(
+             loop,
+             queue,
+-            "perf",
+             {
+                 "session_id": req.session_id,
+                 "stage": "turn_complete",

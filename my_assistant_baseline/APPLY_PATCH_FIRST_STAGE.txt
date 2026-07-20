@@ -1,0 +1,24 @@
+第一阶段补丁包（Control Plane v1 初版）
+
+定位：
+- 只包含本轮新增/修改文件
+- 不包含整个工程包
+- 基于当前 my_assistant_baseline 基线制作
+
+本补丁做了什么：
+1. 新增 control/ 目录，抽出 turn classifier / continuation / grounding / reply guard / state reducer
+2. 新增 runtime/turn_runner.py，把文本回合的 prepare / execute / transcript augment 抽离出 main.py
+3. ModelRouter 改为走 control 层的分类与 structured continuation 逻辑
+4. AssistantRouter 改为通过 StateReducer 写回 SessionState
+5. Orchestrator 在非 chat 模式下正式注入 grounding block，并输出 reply_guard 结果
+6. main.py 文本链路改为委托 TurnRunner
+7. 补充第一阶段测试：turn_classifier / grounding / reply_guard
+
+建议应用方式：
+- 直接将本压缩包内文件覆盖到项目根目录
+- 然后在项目根目录执行：
+  $env:PYTHONPATH="."
+  python -m pytest -q
+
+本轮通过情况：
+- 已在补丁制作环境中跑完整 pytest，通过

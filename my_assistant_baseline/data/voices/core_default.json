@@ -1,0 +1,45 @@
+{
+  "voice_profile_id": "core_default",
+  "base_voice_id": "base_neutral_clear_01",
+  "blend": [
+    { "voice_id": "base_neutral_clear_01", "weight": 1.0 }
+  ],
+  "timbre": {
+    "brightness": 0.50,
+    "warmth": 0.54,
+    "breathiness": 0.18,
+    "thickness": 0.34,
+    "clarity": 0.82,
+    "sweetness": 0.18,
+    "maturity": 0.58,
+    "distance": 0.20
+  },
+  "prosody": {
+    "rate": 0.98,
+    "pause": 0.56,
+    "intonation": 0.40,
+    "tailing": 0.20,
+    "rhythmicity": 0.42,
+    "emphasis": 0.40
+  },
+  "style_tags": [
+    "neutral",
+    "clear",
+    "stable",
+    "reliable"
+  ],
+  "emotion_curve": {
+    "calm": 0.88,
+    "joy": 0.28,
+    "sadness": 0.24,
+    "anger": 0.08,
+    "tenderness": 0.42,
+    "playfulness": 0.16,
+    "solemnity": 0.52
+  },
+  "synthesis_hints": [
+    "清楚、稳定、自然",
+    "不要太平，也不要太有表演欲",
+    "适合默认工作模式"
+  ]
+}

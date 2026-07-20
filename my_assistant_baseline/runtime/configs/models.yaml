@@ -1,0 +1,48 @@
+models:
+  fast_persona:
+    alias: fast_persona
+    model_name: qwen3:4b
+    tier: fast
+    description: 前台人格层
+  main_assistant:
+    alias: main_assistant
+    model_name: qwen3:8b
+    tier: strong
+    description: 主助手增强层
+
+rules:
+  explicit_main_triggers:
+    - 切换主助手
+    - 主助手来
+    - /main
+    - /core
+    - /8b
+    - 深度分析
+    - 认真分析
+  explicit_fast_triggers:
+    - /fast
+    - /4b
+    - 快速模式
+    - 轻量模式
+  analysis_keywords:
+    - 分析
+    - 架构
+    - 方案
+    - 设计
+    - 优化
+    - 推导
+    - 证明
+    - 比较
+    - 排查
+    - 报错
+    - 代码
+    - 脚本
+    - 部署
+    - 路由
+    - 重构
+    - 多智能体
+    - memory
+    - orchestrator
+    - latency
+    - benchmark
+  complexity_length_threshold: 220

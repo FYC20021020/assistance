@@ -1,0 +1,17 @@
+Patch name: style_gate_automation_v1
+
+Scope:
+- Automatic style mode gating (strict / soft / playful)
+- Persona-linked style intensity and cooldown
+- Remove hard literal “结论” label injection from task answers
+- Reduce strong second-person psychological projection in task/correction flows
+- Add relation-correction detection for phrases like “我没敷衍她”
+
+How to apply:
+1. Unzip this package at the project root.
+2. Overwrite files with the same relative paths.
+3. Run the test commands listed in PATCH_CHECKLIST_STYLE_GATE_AUTOMATION.md.
+
+Important:
+- This is a changed-files-only patch package.
+- Both data/personas and backend/data/personas are included for compatibility with different asset-dir resolutions.

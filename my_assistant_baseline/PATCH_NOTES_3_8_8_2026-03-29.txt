@@ -1,0 +1,45 @@
+3.8.8 增量补丁说明（只含改动文件）
+
+这版针对三个问题：
+1. 语音轮次大量被 wake word 硬门控拦掉，表现为“能听到、能转写，但不自动回复”。
+2. 未放行的语音轮次没有进入最小短期上下文，导致下一句像“失忆”。
+3. 开发页刷新/直接关页时，WebSocket 关闭不够优雅，容易在服务端看到 keepalive ping failed；同时 /favicon.ico 404 会制造无用噪音。
+
+主要改动：
+- backend/app/audio/voice_ingress.py
+  - 新增唤醒词近似匹配（前缀近似 + 常见误识别别名）。
+  - 新增 active_session_soft_allow：在活跃会话窗口内，缺少唤醒词时允许一次软放行。
+- backend/app/main.py
+  - 新增会话活跃窗口与 pending voice context 写入。
+  - 在语音轮次被 gate 拦下时，把最小用户文本写入 session runtime metadata，供下一轮连续性使用。
+  - 成功轮次后清理 pending voice context，并刷新语音活跃窗口。
+  - 新增 /favicon.ico 返回 204，消掉无意义 404。
+- backend/app/core/orchestrator.py
+  - 将 pending voice context 注入到 system prompt 的内部连续性摘要中，减少“像失忆”的体感。
+- backend/app/static/dev_realtime.html
+  - 调试页在 page unload 时主动 stop/close，减少不优雅断开。
+- backend/tests/test_voice_ingress.py
+  - 新增近似唤醒词匹配、活跃会话软放行测试。
+- backend/tests/test_ws_audio_input.py
+  - 新增活跃会话下的音频自动回复放行回归测试。
+- backend/app/config.py
+  - 版本号更新到 0.3.8.8。
+
+对你这次日志里最关键症状的直接修正：
+- “小助手”被识别成“找助手/小猪少”等近似情况，不再一定直接静默。
+- 如果上一轮已经在说，它下一轮即使没命中唤醒词，也有机会继续接话。
+- 即便这轮仍未放行，用户文本也会进入最小短期上下文，下一轮不至于完全断档。
+
+关于你贴的两个“报错”：
+- GET /favicon.ico 404 Not Found：无害噪音，这版已改为 204。
+- keepalive ping failed：更像 websockets legacy 传输层在非优雅断开时的噪音，不是你业务逻辑主故障。这版通过开发页 beforeunload 主动 close 来减少出现概率；如果后续仍频繁出现，优先考虑升级 websockets/uvicorn 或调整 ws ping interval/timeout。
+
+建议覆盖后先验证：
+1. python -m pytest -q backend/tests/test_voice_ingress.py backend/tests/test_ws_audio_input.py backend/tests/test_dev_realtime.py
+2. 打开 /dev/realtime
+3. 先把 wake word 保留原值，连续说两句：
+   - 第一句：小助手，你在吗
+   - 第二句：而且它刚才还是有点怪
+4. 观察 stt_final：
+   - gate_reason 不应再总是 missing_wake_word
+   - 活跃会话内允许出现 active_session_soft_allow

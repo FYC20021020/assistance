@@ -1,0 +1,26 @@
+{
+  "scope": "session",
+  "key": "test-2",
+  "state": {
+    "last_request_event_id": "8ce66565-30f6-4995-8ddc-41d5677300c8",
+    "last_response_event_id": "4e9a57d1-f097-4e7a-8dd2-3d4f8f02fc93",
+    "last_user_envelope_hash": "9fd3eef3a142985b2d7efdf38d3ff24b9289cca67f8fa779fbb6ab7449ffcaa7",
+    "last_reply_envelope_hash": "7c2f3e0ec2ddf549d1e8dc7af9b7196aa8f2737d91f51f2130c2478f88c28f3e",
+    "persona_id": "core",
+    "persona_display_name": "主助手",
+    "voice_profile_id": "core_default",
+    "workspace_id": "default",
+    "memory_items_used": 0,
+    "last_memory_write_id": null,
+    "memory_command_detected": false,
+    "last_memory_kind": null,
+    "last_memory_layer": null,
+    "last_memory_scope": null,
+    "last_candidate_memory_id": null,
+    "candidate_captured": false,
+    "candidate_promoted": false
+  },
+  "created_at": "2026-03-26T01:11:11.788150Z",
+  "base_event_id": "4e9a57d1-f097-4e7a-8dd2-3d4f8f02fc93",
+  "snapshot_version": "1.0"
+}

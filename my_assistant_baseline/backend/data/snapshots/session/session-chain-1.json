@@ -1,0 +1,26 @@
+{
+  "scope": "session",
+  "key": "session-chain-1",
+  "state": {
+    "last_request_event_id": "f078cc6c-7bdf-4ffb-b4c1-b121c74cc09e",
+    "last_response_event_id": "02522f0a-21e6-413d-ba16-8c8360bd58e2",
+    "last_user_envelope_hash": "e2d93ee7b33d0ed192785a0b9999d988c9db970fd67ed3cd37700bee5a58f14a",
+    "last_reply_envelope_hash": "307419b3fc485c4ad68b4c2c7dfcc48a20bcdc5be08e57b4cd0ccc41a8a6617e",
+    "persona_id": "companion_main",
+    "persona_display_name": "陪伴角色",
+    "voice_profile_id": "companion_main_v2",
+    "workspace_id": "default",
+    "memory_items_used": 0,
+    "last_memory_write_id": null,
+    "memory_command_detected": false,
+    "last_memory_kind": null,
+    "last_memory_layer": null,
+    "last_memory_scope": null,
+    "last_candidate_memory_id": null,
+    "candidate_captured": false,
+    "candidate_promoted": false
+  },
+  "created_at": "2026-03-26T01:17:03.294589Z",
+  "base_event_id": "02522f0a-21e6-413d-ba16-8c8360bd58e2",
+  "snapshot_version": "1.0"
+}

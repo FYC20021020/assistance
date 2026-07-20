@@ -1,0 +1,29 @@
+voice_ingress:
+  auto_vad_enabled: true
+  speech_start_threshold: 0.030
+  speech_end_silence_ms: 780
+  min_speech_ms: 240
+
+  wake_word_enabled: true
+  wake_words:
+    - 星黎
+
+  # 通用机制：主唤醒词 -> 近音 / 常见误识别候选
+  # 后面如果改成别的唤醒词，只需要改这里，不需要改代码。
+  wake_aliases:
+    星黎:
+      - 星宜
+      - 心里
+      - 行李
+      - 星里
+      - 星离
+    小助手:
+      - 找助手
+      - 小主手
+      - 小猪手
+      - 小猪少
+
+  owner_phrase_enabled: false
+  owner_phrases: []
+  speaker_verification_enabled: false
+  note: "3.9.1-pre1：唤醒词别名改成配置驱动机制，避免代码里绑死具体词。"

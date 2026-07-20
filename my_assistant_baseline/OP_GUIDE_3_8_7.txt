@@ -1,0 +1,60 @@
+3.8.7 实际操作说明
+
+一、应用补丁
+把压缩包中的文件覆盖到你当前已经更新到 3.8.6 的工程目录里。
+
+二、先安装这一步建议用到的依赖
+1. faster-whisper（如果你还没装）
+2. pyttsx3（fallback 仍会用到）
+
+三、启动后先看 doctor
+GET /doctor
+重点看：
+- voice_ingress_config_exists
+- stt_effective_engine_available
+- stt_realtime_ready
+- tts_effective_engine_available
+
+四、调试页怎么用
+1. 打开 /dev/realtime
+2. 连接 WebSocket
+3. 在“浏览器麦克风输入”里：
+   - 勾选“自动判定开始/结束”
+   - 唤醒词先填“星黎”
+   - owner phrase 先留空（这一步不是声纹识别）
+4. 点击“开始自动监听”
+5. 对着麦克风说：
+   - “星黎，帮我整理一下今天的任务”
+6. 页面会自动：
+   - 侦测开始说话
+   - 开始录音分块上传
+   - 侦测静音结束
+   - 自动 commit
+   - STT 后如果命中 wake word，则自动回复
+
+五、如果太容易误触发
+去 dev_realtime 页面调：
+- 阈值 vadThreshold：调高一点，例如 0.045
+- 静音截止 ms：调高一点，例如 1000~1200
+- 最短语音 ms：调高一点，例如 400~500
+
+六、如果识别太迟钝
+- 阈值调低一点，例如 0.025~0.03
+- 静音截止 ms 调低一点，例如 650~750
+
+七、owner phrase 怎么用
+这一步只是“文本门控”，不是声纹识别。
+例子：
+- 唤醒词：星黎
+- owner phrase：是我
+那自动回复只会在转写文本里同时出现这两个触发项时进行。
+
+八、干音目录初始化
+python scripts/init_voice_dataset.py --persona-id companion_main
+
+九、当前 3.8.7 的边界
+- 自动开始/结束：有了
+- 唤醒词门控：有了
+- owner phrase 文本门控：有了
+- 真正 speaker verification：还没有
+- 定制声线训练：还没有

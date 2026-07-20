@@ -1,0 +1,22 @@
+3.9.0-pre1 增量补丁（只含改动文件）
+
+本补丁目标：
+1. 修 dev_realtime 页面脚本泄漏到正文的问题
+2. 下调默认 VAD 参数，减少短唤醒词句首被吃掉
+3. 强化 companion_main 的少女感层次，减少“哼/笨蛋/我很在意你”单模板支撑人设
+4. 版本号更新为 0.3.9.0-pre1
+
+本包包含：
+- backend/app/config.py
+- backend/app/static/dev_realtime.html
+- data/personas/companion_main.json
+- backend/data/personas/companion_main.json
+
+建议验证：
+- 打开 /dev/realtime，确认页面底部不再出现 window.addEventListener(...) 裸文本
+- 连续说“星黎，你在吗”“星黎，测试一下”，观察短唤醒词命中率是否改善
+- 查看普通陪聊回复是否减少固定傲娇模板复读
+
+说明：
+- 这版没有解决 TTS 主引擎表达力问题；当前声音仍会受 pyttsx3 上限影响
+- 这版也没有把 STT 改成真正 partial transcript，只是先把前端默认交互调顺一截

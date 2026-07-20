@@ -1,0 +1,37 @@
+3.9.1-pre1 增量补丁说明（仅含改动文件）
+
+这版不是完整的 STT 主链修复版，而是先把“唤醒词机制不要写死在代码里”这件事收干净。
+
+核心改动：
+1. backend/app/audio/voice_ingress.py
+   - 新增 VoiceIngressConfig.wake_aliases
+   - 取消代码内置的固定近音表
+   - 改成：主唤醒词 + 配置别名 + 原有近似匹配/软放行
+   - evaluate_text() 现在会从 runtime/configs/voice_ingress.yaml 读取 wake_aliases
+   - 后面如果更换唤醒词，只改配置，不改代码
+
+2. runtime/configs/voice_ingress.yaml
+   - 新增 wake_aliases 配置示例
+   - 当前仍保留“星黎/小助手”作为项目示例值，但它们已经不再硬编码在机制里
+   - 你以后可以直接替换成自己的唤醒词和候选别名
+
+3. backend/tests/test_voice_ingress.py
+   - 新增“通用别名映射由配置驱动”的测试
+   - 新增“没有 alias map 时不会误放行”的测试
+
+4. backend/app/config.py
+   - 版本号更新到 0.3.9.1-pre1
+
+建议覆盖后先运行：
+  python -m pytest -q backend/tests/test_voice_ingress.py
+
+我在当前容器里实际跑过：
+  backend/tests/test_voice_ingress.py 通过
+  py_compile 通过
+
+说明：
+- 我尝试在当前容器里跑更宽的 ws 相关测试时，碰到了一个与当前重建工作区不完整相关的导入错误（缺 reply_variation 模块），所以这版对 ws 全链的确认我不在这里硬吹已经全过。
+- 这不影响这次补丁本身的目标：把唤醒词机制收成“可替换、可配置”的通用结构。
+
+下一步主线仍然应该是：
+- 3.9.1 正式版：STT 链路稳态修复（partial transcript / webm 完整性 / 日志分层 / 活跃会话续聊）

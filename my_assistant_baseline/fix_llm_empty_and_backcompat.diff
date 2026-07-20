@@ -1,0 +1,159 @@
+--- /mnt/data/orig_current/my_assistant/backend/app/models/ollama_adapter.py	2026-03-27 19:02:38.000000000 +0000
++++ /mnt/data/investigate/my_assistant/backend/app/models/ollama_adapter.py	2026-03-27 19:52:13.141885608 +0000
+@@ -37,6 +37,7 @@
+             "model": model,
+             "messages": messages,
+             "stream": False,
++            "think": False,
+         }
+         merged_options = self._merge_options(options)
+         if merged_options:
+@@ -72,6 +73,7 @@
+             "model": model,
+             "messages": messages,
+             "stream": True,
++            "think": False,
+         }
+         merged_options = self._merge_options(options)
+         if merged_options:
+@@ -87,6 +89,7 @@
+         )
+ 
+         try:
++            yielded_any = False
+             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                 for raw in resp:
+                     line = raw.decode("utf-8", errors="replace").strip()
+@@ -95,10 +98,16 @@
+                     item = json.loads(line)
+                     if item.get("error"):
+                         raise RuntimeError(f"Ollama stream error: {item['error']}")
+-                    chunk = item.get("message", {}).get("content", "")
++                    message = item.get("message", {}) or {}
++                    chunk = message.get("content", "")
+                     if chunk:
++                        yielded_any = True
+                         yield chunk
+                     if item.get("done") is True:
++                        if not yielded_any and message.get("thinking"):
++                            raise RuntimeError(
++                                "Ollama returned thinking output but empty content; check think=false compatibility for this model."
++                            )
+                         break
+         except urllib.error.HTTPError as e:
+             body = e.read().decode("utf-8", errors="replace")
+--- /mnt/data/orig_current/my_assistant/backend/app/main.py	2026-03-27 19:02:38.000000000 +0000
++++ /mnt/data/investigate/my_assistant/backend/app/main.py	2026-03-27 19:52:13.145543145 +0000
+@@ -2,6 +2,7 @@
+ 
+ import asyncio
+ import base64
++import inspect
+ import json
+ import threading
+ import time
+@@ -535,6 +536,8 @@
+ 
+ def _llm_options_for_turn(*, model_name: str, prefer_low_latency: bool, input_mode: str = "text") -> dict[str, Any] | None:
+     lowered = (model_name or "").lower()
++    normalized_mode = (input_mode or "text").strip().lower()
++    is_voice = normalized_mode in {"voice", "audio"}
+     if not prefer_low_latency:
+         return None
+     options: dict[str, Any] = {
+@@ -543,10 +546,10 @@
+     }
+     if "4b" in lowered:
+         options.update({
+-            "num_predict": 96 if input_mode == "voice" else 128,
++            "num_predict": 96 if is_voice else 128,
+             "num_ctx": 2048,
+         })
+-    elif input_mode == "voice":
++    elif is_voice:
+         options.update({"num_predict": 128})
+     return options
+ 
+@@ -582,14 +585,25 @@
+     speech_style: dict[str, Any] | None = None,
+ ) -> tuple[str | None, dict[str, Any] | None]:
+     resolved_voice = _resolve_voice_profile_id(persona_id, voice_profile_id)
+-    tts_result = tts.synthesize(
+-        text,
+-        audio_output_dir=AUDIO_OUTPUT_DIR / "ws" / session_id,
+-        session_id=session_id,
+-        turn_index=turn_index,
+-        voice_profile_id=resolved_voice,
+-        speech_style=speech_style,
+-    )
++    synth_kwargs = {
++        "audio_output_dir": AUDIO_OUTPUT_DIR / "ws" / session_id,
++        "session_id": session_id,
++        "turn_index": turn_index,
++        "voice_profile_id": resolved_voice,
++    }
++    try:
++        supports_speech_style = "speech_style" in inspect.signature(tts.synthesize).parameters
++    except (TypeError, ValueError):
++        supports_speech_style = True
++    if supports_speech_style:
++        synth_kwargs["speech_style"] = speech_style
++    try:
++        tts_result = tts.synthesize(text, **synth_kwargs)
++    except TypeError as exc:
++        if "speech_style" not in str(exc):
++            raise
++        synth_kwargs.pop("speech_style", None)
++        tts_result = tts.synthesize(text, **synth_kwargs)
+     audio_bytes = tts_result.audio_bytes
+     if not audio_bytes:
+         return None, None
+@@ -892,7 +906,7 @@
+             options=_llm_options_for_turn(
+                 model_name=prepared.model_name,
+                 prefer_low_latency=req.prefer_low_latency,
+-                input_mode="audio" if req.audio_input_ref else "text",
++                input_mode="voice" if req.audio_input_ref else "text",
+             ),
+         ):
+             if cancel_event.is_set():
+@@ -962,7 +976,9 @@
+             llm_total_ms=_elapsed_ms(llm_started_at, llm_finished_at),
+             end_to_end_ms=_elapsed_ms(audio_commit_started_at, llm_finished_at) if audio_commit_started_at is not None else None,
+         )
+-        final_reply = "".join(chunks).strip() or "我不知道。"
++        final_reply = "".join(chunks).strip()
++        if not final_reply:
++            raise RuntimeError("LLM returned empty content; check think=false or stream parsing.")
+         result = orchestrator.finalize_turn(
+             prepared=prepared,
+             reply_text=final_reply,
+@@ -1505,7 +1521,7 @@
+                 model=routing_decision.selected_model_name,
+                 session_state=state,
+                 prefer_low_latency=req.prefer_low_latency,
+-                input_mode="audio" if req.audio_input_ref else "text",
++                input_mode="voice" if req.audio_input_ref else "text",
+             )
+             event_log.append(
+                 kind="response_stream_started",
+@@ -1543,7 +1559,7 @@
+                 options=_llm_options_for_turn(
+                     model_name=prepared.model_name,
+                     prefer_low_latency=req.prefer_low_latency,
+-                    input_mode="audio" if req.audio_input_ref else "text",
++                    input_mode="voice" if req.audio_input_ref else "text",
+                 ),
+             ):
+                 if not chunk:
+@@ -1558,7 +1574,9 @@
+                     },
+                 )
+ 
+-            final_reply = "".join(chunks).strip() or "我不知道。"
++            final_reply = "".join(chunks).strip()
++            if not final_reply:
++                raise RuntimeError("LLM returned empty content; check think=false or stream parsing.")
+             result = orchestrator.finalize_turn(
+                 prepared=prepared,
+                 reply_text=final_reply,

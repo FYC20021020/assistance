@@ -1,0 +1,20 @@
+3.9.0-pre1 test fix patch
+
+目标：修复 backend/tests/test_ws_audio_input.py 中 test_ws_audio_commit_queues_when_previous_turn_active 的脆弱断言。
+
+原因：
+- 第一轮 turn 在 active 状态下会继续发 delta/final 等事件。
+- 第二轮 audio_commit 进入 queued 后，下一条从 WebSocket 读到的消息不再保证一定是 ws-queue-2 的 audio_state。
+- 旧测试把异步多事件流写成“下一条必须是 audio_state”，因此在 3.8.9/3.9.0-pre1 的更真实实时链路上会偶发或稳定失败。
+
+修复内容：
+- 将“下一条消息必须是 audio_state”改成“循环读取，直到收到指定 session_id 的目标事件”。
+- 分别按 session_id 等待：
+  1) ws-queue-2 的 queued
+  2) ws-queue-1 的 final
+  3) ws-queue-2 的 transcribing
+
+应用方式：
+- 直接覆盖工程中的 backend/tests/test_ws_audio_input.py
+- 然后重新运行：
+  python -m pytest -q backend/tests/test_ws_audio_input.py::test_ws_audio_commit_queues_when_previous_turn_active

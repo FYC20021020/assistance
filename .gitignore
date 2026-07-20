@@ -1,0 +1,34 @@
+# Python environments and caches
+assistant/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated runtime data
+.runtime_data/
+data/logs/
+data/memory/
+data/snapshots/
+data/transcripts/
+data/audio_input/
+
+# Build and dependency outputs
+build/
+dist/
+node_modules/
+
+# Local secrets and editor settings
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
