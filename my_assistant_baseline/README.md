@@ -1,238 +1,311 @@
-# my_assistant
+# Local Personal Agent Runtime
 
-本项目是一个**本地优先（local-first）**、**隐私优先（privacy-first）**的个人助手后端内核。  
-当前阶段重点不是“花哨前端”，而是把下面几件事先做稳：
+本地优先、隐私优先、面向单用户的 Personal Agent Runtime 原型。
 
-1. 事件日志（event log）与快照（snapshot）可追踪。
-2. 记忆写入、候选化、清理、压缩具备治理能力。
-3. persona（角色）与 voice profile（声音画像）从硬编码走向外置配置。
-4. 为后续的 **4B 前台人格层 + 8B 主助手增强层 + STT/TTS** 预留稳定接口。
+当前版本：`0.4.0a0`
+当前阶段：Phase 0 已完成 — 准备进入 Phase 1 TurnTrace v1
 
----
+## 当前定位
 
-## 当前项目定位
+项目已经超过了“FastAPI + Ollama 聊天 Demo”阶段，当前更准确的定义是：
 
-这不是最终的语音陪伴版，也不是最早的最小 Demo。  
-它对应的是一个**治理型后端内核中期版**：
+> 一个具备控制面、线程级状态、人格系统、模型路由、记忆治理、语音链路和实时交互基础的 Personal Assistant Core，正在向可解释、可恢复、可持续执行的 Resident Personal Agent Runtime 演进。
 
-- 已完成：
-  - event log / snapshot
-  - memory classifier / writer / retriever / cleanup / compactor
-  - privacy redaction 与基本 policy engine
-  - persona registry 与 voice profile 外置结构
-  - FastAPI 基本接口
-- 未完成：
-  - 4B / 8B 模型分层与自动路由
-  - STT / TTS / transcript store
-  - 流式语音交互
-  - 前端桌面化封装
+当前最成熟的是一轮对话的控制、状态和治理；尚未完成的是统一 Context Engine、TurnTrace、durable task lifecycle、Compute Scheduler 和 ToolBus。
 
----
-
-## 目录说明
+## 当前架构
 
 ```text
-my_assistant/
-├─ backend/
-│  ├─ app/
-│  │  ├─ core/             # 编排层 / 路由层 / 会话状态
-│  │  ├─ governance/       # 治理策略
-│  │  ├─ memory/           # 记忆分类、写入、检索、清理、压缩
-│  │  ├─ models/           # 本地模型适配与路由
-│  │  ├─ observability/    # 日志脱敏、可观测性
-│  │  ├─ persona/          # persona profile 与 registry
-│  │  ├─ schemas/          # API schema
-│  │  ├─ storage/          # event log / snapshot
-│  │  └─ main.py           # FastAPI 入口
-│  ├─ data/
-│  │  ├─ memory/
-│  │  └─ voices/
-│  └─ tests/
-├─ data/
-│  ├─ db/
-│  ├─ logs/
-│  └─ snapshots/
-├─ docs/
-├─ runtime/
-│  └─ configs/
-└─ scripts/
+HTTP / WebSocket / Voice
+          │
+          ▼
+   FastAPI Gateway
+          │
+          ▼
+      TurnRunner
+          │
+   ┌──────┼───────────┐
+   ▼      ▼           ▼
+Control  Session    Orchestrator
+Plane    State           │
+   │      │       ┌──────┼─────────┐
+   │      │       ▼      ▼         ▼
+   │      │     Memory  Context   Persona
+   │      │       │    assembly     │
+   └──────┴───────┴──────┬─────────┘
+                         ▼
+                    Model Router
+                         │
+                         ▼
+                    Ollama / LLM
+                         │
+                         ▼
+                 Guard / State / Store
 ```
 
----
+详细说明见 [当前架构](docs/architecture.md)、[Runtime Kernel 事实基线](docs/runtime_kernel_baseline.md) 和 [Phase 0 Git 基线](docs/phase0_git_baseline.md)。
 
-## 必须先补齐的文件
+外部参考实现 [LYiHub/pub-local-jarvis](https://github.com/LYiHub/pub-local-jarvis) 已完成代码级评估。项目只吸收其 Native Runtime 隔离、上下文隔离、`KEEP_SILENT`、场景迟滞、原始媒体最小保留、durable session 和安装降级经验，不直接 fork 或引入代码依赖。详见 [pub-local-jarvis 参考实现评估](docs/reference_pub_local_jarvis.md)。
 
-### P0：缺了就会影响真实 `/chat`
+`pub-local-jarvis` 的本地感知经验已经与智慧触达讨论中的 Evidence Ledger、Belief State、Hard Gates、候选动作、动态状态和延迟反馈统一为 [主动感知与主动决策整合设计](docs/proactive_assistant_integration.md)。该设计只冻结未来边界，不改变当前 Phase 1 TurnTrace 优先级。
 
-下面这些 persona 文件必须存在，否则 `PersonaRegistry` 回退到 `core.json` 时会直接失败：
+## 实现状态
+
+### IMPLEMENTED
+
+- FastAPI HTTP API；
+- WebSocket 文本与音频事件；
+- Turn Classification、Continuation、Topic Hygiene；
+- Grounding、Reply Guard、Style Controller；
+- SessionState、Task Anchor、Session Notes、Topic Registry；
+- Persona 与 Reasoning Tier 分离；
+- Qwen 4B/8B 本地模型路由；
+- Memory 分类、写入、检索、清理和压缩；
+- Transcript、Event Log 和 Snapshot；
+- STT/TTS 与 Voice Pipeline 第一版；
+- TurnContract、TurnRunner、StateReducer 第一版。
+
+### EXPERIMENTAL
+
+- TurnContract 与 TurnRunner 的职责边界；
+- 长对话 Context 选择；
+- 实时语音稳定性与确认策略；
+- HTTP、WebSocket、Voice 的统一 Turn Lifecycle；
+- 长对话中的 Topic、Task Anchor 和 Social Residue 协作。
+
+### PLANNED
+
+- TurnTrace v1；
+- ArtifactRef / EvidenceItem 结构化产物契约；
+- Context Engine v1；
+- Resident Runtime 与 Checkpoint/Resume；
+- Evidence Ledger 与 BeliefStateSnapshot；
+- InitiativePolicy、`KEEP_SILENT` 与可打扰性 Gate；
+- Model Runtime / Compute Scheduler；
+- Native Model Worker 边界与 CPU/GPU 降级；
+- ToolBus 与受控 MCP Adapter；
+- Obsidian 只读 Knowledge Adapter；
+- SQLite durable Runtime Store；
+- Experience → Policy → Skill；
+- OutcomeObservation、延迟反馈与归因。
+
+### RESEARCH
+
+- Personal/Preference/Writing LoRA；
+- GenUI；
+- Multi-Agent；
+- Avatar 与外部设备 Endpoint；
+- Desktop Ambient Screen / System Audio Perception；
+- Neo4j 可重建关系索引。
+
+完整矩阵见 [实现状态](docs/implementation_status.md)，唯一阶段路线见 [Roadmap](docs/roadmap.md)，关键回归场景见 [Golden Scenarios](docs/golden_scenarios.md)。
+
+## Obsidian 与长期知识
+
+Assistant 工程与 Obsidian Vault 保持物理分离：
 
 ```text
-backend/data/personas/core.json
-backend/data/personas/omniscient.json
-backend/data/personas/companion_main.json
+Assistant：
+F:\assistant\my_assistant_baseline
+
+Canonical Vault：
+E:\Obsidian-Vaults\个人知识系统
 ```
 
-### P1：工程包装层
+当前代码尚未接入 Vault。未来通过 `KnowledgePort + ObsidianAdapter` 按需读取，不把 Vault 复制进仓库，也不默认注入全部笔记。
 
-- `README.md`
-- `pyproject.toml`
-- `docs/architecture_v1.md`
+职责边界：
 
-### P2：后续 4B/8B 升级桥
+```text
+Runtime Store
+→ Session / Task / Trace / Checkpoint / Candidate
 
-- `backend/app/models/router.py`
-- `backend/app/core/router.py`
-- `backend/app/core/session_state.py`
+Obsidian
+→ 项目文档 / 人格设定 / 小说正史 / 知识 / 技能 / 自我模型
 
----
+Neo4j
+→ 可选、可重建的关系索引（RESEARCH）
+```
 
-## 本地开发启动
+只读实验安排在 Context Engine 验收之后；候选写入依赖 ToolBus 和人工审核。完整规范见 [Obsidian 知识层集成边界](docs/obsidian_integration.md)。
 
-### 1. 安装依赖
+## FastAPI 与并发定位
 
-推荐 Python 3.10 或 3.11。
+FastAPI 是 Interaction Gateway，不是模型运行时，也不是 Resident Runtime。
+
+当前需要治理的并发主要是：
+
+```text
+I/O Concurrency
+HTTP / WS / Storage / Network
+
+Task Concurrency
+同一用户的多个任务生命周期
+
+Model / GPU Concurrency
+LLM / ASR / TTS / Embedding
+
+Endpoint Concurrency
+PC / Phone / Voice / Future Avatar
+```
+
+项目当前不需要因为模块增多而替换 FastAPI。主要风险在同步阻塞、模型排队、GPU/VRAM 竞争和状态所有权。
+
+## 目录
+
+```text
+backend/
+  app/
+    audio/          # ASR、TTS、确认、turn taking
+    control/        # 分类、续写、grounding、guard、state reduction
+    core/           # orchestrator、router、session state、task planning
+    governance/     # 隐私与治理策略
+    memory/         # 记忆生命周期
+    models/         # 模型路由与 Ollama adapter
+    observability/  # 当前仅有脱敏；TurnTrace 为下一阶段
+    persona/        # persona registry、renderer、guard
+    runtime/        # 当前 TurnRunner
+    schemas/        # API schemas
+    storage/        # event、snapshot、transcript
+    main.py         # FastAPI 入口与现有 runtime glue
+  tests/
+
+data/               # 静态 persona/voice 等资产
+docs/               # 当前事实、路线与阶段计划
+runtime/configs/    # 模型、语音与运行配置
+scripts/            # 开发辅助脚本
+.runtime_data/      # 本地运行数据，默认不进入 Git
+```
+
+## 开发环境
+
+推荐 Python 3.11。
 
 ```bash
-pip install -e ".[dev]"
+python -m venv .venv
+
+# Windows
+.venv\Scripts\activate
+
+python -m pip install -e ".[dev]"
 ```
 
-### 2. 启动 Ollama（示例）
-
-确保本地已有模型，例如：
+语音依赖按需安装：
 
 ```bash
-ollama run qwen3:8b
+python -m pip install -e ".[voice]"
 ```
 
-默认后端会访问：
+复制 `.env.example` 并按本机情况配置环境变量。不要提交真实密钥或个人运行数据。
+
+## 本地模型
+
+默认配置：
 
 ```text
-http://localhost:11434/api
+fast_persona  → qwen3:4b
+main_assistant → qwen3:8b
 ```
 
-### 3. 启动 API
+确保 Ollama 已启动并已准备需要的模型，例如：
+
+```bash
+ollama pull qwen3:4b
+ollama pull qwen3:8b
+```
+
+## 启动
 
 ```bash
 uvicorn backend.app.main:app --reload
 ```
 
-### 4. 健康检查
+常用检查：
 
-```bash
-curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8000/doctor
-curl http://127.0.0.1:8000/status
+```text
+GET /health
+GET /doctor
+GET /status
+GET /docs
 ```
 
----
+主要交互接口：
 
-## 当前可用接口
-
-### 系统接口
-- `GET /health`
-- `GET /doctor`
-- `GET /status`
-
-### 记忆接口
-- `GET /memory/status`
-- `GET /memory/candidates`
-- `POST /memory/candidates/review`
-- `POST /maintenance/run`
-
-### persona 接口
-- `GET /personas`
-- `GET /personas/{persona_id}`
-
-### 对话接口
-- `POST /chat`
-
-示例：
-
-```json
-{
-  "message": "记住我更喜欢偏冷色调的界面。",
-  "session_id": "dev-session-001",
-  "persona_id": "core",
-  "workspace_id": "default",
-  "remember": true,
-  "auto_candidate": true
-}
+```text
+POST   /chat
+POST   /chat/stream
+WS     /ws/chat
+POST   /voice/transcribe
+POST   /voice/chat
+GET    /sessions/{session_id}
+DELETE /sessions/{session_id}
+GET    /transcripts/{session_id}
+DELETE /transcripts/{session_id}
 ```
-
----
 
 ## 测试
 
-本项目的 `pyproject.toml` 已经为 pytest 配好了 `pythonpath = ["."]`，所以不需要再手工写 `PYTHONPATH=.`。
+当前工程治理基线：
 
-```bash
-pytest
+```text
+180 tests passed
+26 Golden selection tests passed
 ```
 
-如果只测核心链路：
+运行：
 
 ```bash
-pytest backend/tests/test_chat_flow.py
-pytest backend/tests/test_candidate_memory_v3.py
+pytest -q
 ```
 
----
+受限执行环境如果不能写系统临时目录，可以显式提供可写的 `--basetemp`。不要把某台机器的绝对临时路径写入默认项目配置。
 
-## 下一阶段目标（P3）
+## 当前已知问题
 
-P3 不是单纯“再接一个更大的模型”，而是把系统真正拆成两层：
+- `main.py` 仍承担较多 Gateway 与 Runtime 协调逻辑；
+- Context 来源已经很多，但仍在 Orchestrator 中分散组装；
+- 缺少统一 TurnTrace；
+- 模型、工具和未来 Worker 的结果尚未统一为可校验的 Artifact/Evidence；
+- Task Anchor 等状态更新目前与 transcript 写入开关耦合；
+- SessionState 修改入口较多，状态所有权尚未完全封闭；
+- Resident Runtime、Checkpoint/Resume 尚未成立；
+- LLM、ASR、TTS 尚未进入统一 Compute Scheduler；
+- Voice Pipeline 已存在，但仍需真实设备和长时间运行验证；
+- 已建立提取后的 Git 基线；旧 GitHub `main@6088ed0` 的远端文件树仍待网络恢复后做来源审计复核。
 
-### 第一层：前台人格层（4B）
-负责：
-- 日常陪聊
-- 快速响应
-- 低时延语音对话
-- 角色感表达
+## 当前执行顺序
 
-### 第二层：主助手增强层（8B）
-负责：
-- 复杂解释
-- 深度分析
-- 代码/架构问题
-- 长上下文梳理
-- 明确触发后的高质量回答
+```text
+Phase 0  工程治理与边界冻结
+Phase 1  TurnTrace v1
+Phase 2  Context Engine v1
+Phase 3  Unified Turn Lifecycle
+Phase 4  Resident Runtime v1
+Phase 5  Model Runtime / Compute Scheduler
+Phase 6  ToolBus v1
+Phase 7  Voice Runtime v2
+Phase 8  Experience → Policy → Skill
+Phase 9  Endpoint / GenUI / Worker Runtime / Multi-Agent / Optional LoRA
+```
 
-### 配套新增能力
-- transcript store（保留文字轨迹）
-- STT（语音转文字）
-- TTS（文字转语音）
-- streaming reply（边生成边播）
+Phase 0 验收见 [Phase 0 执行计划](docs/phase0_plan.md)，后续路线见 [Roadmap](docs/roadmap.md)。
 
----
+## 工程原则
 
-## 设计原则
-
-1. **先稳内核，再上语音。**  
-   如果日志、快照、记忆、路由都没收束，语音只会把问题放大。
-
-2. **前台低时延，后台高能力。**  
-   不是所有轮次都值得用 8B；否则你现在的实时语音目标很难成立。
-
-3. **persona 与 model 解耦。**  
-   persona 决定“怎么说”；model tier 决定“用多强的算力说”。
-
-4. **文字轨迹不能丢。**  
-   即使以语音为主，也要保留 transcript，方便你回顾、查错和做长期记忆治理。
-
----
-
-## 当前最推荐的落地顺序
-
-1. 补齐 persona JSON。
-2. 接入本次提供的 P1 / P2 文件。
-3. 在 `main.py` 中把 `AssistantRouter` 和 `ModelRouter` 串起来。
-4. 把默认前台模型降到 4B。
-5. 用显式触发词和复杂度判定切换 8B。
-6. 再进入 STT / TTS / streaming 语音链路。
-
----
-
-## 备注
-
-这份 README 刻意写得偏工程说明书，而不是宣传文案。  
-你的项目现在最缺的不是“讲故事”，而是任何一个月后回头看还能迅速接起来的**自说明能力**。
+1. 当前架构与目标架构分开描述。
+2. Trace 先于复杂重构。
+3. 架构边界先行，实现渐进。
+4. Memory、Skill、Data 和 Eval 保持模型无关。
+5. Persona 不拥有事实、路由、风险和状态权限。
+6. MCP 是 ToolBus 的 Adapter，不是 Runtime 本身。
+7. LoRA 是可选编译产物，不是人格或长期资产本体。
+8. 历史 ZIP 和补丁只用于归档，不再承担版本管理。
+9. LLM 负责不确定的理解与推理，程序负责 ID、状态、权限、校验和汇合。
+10. 模型、工具和 Worker 优先产出结构化 Artifact；最终渲染不得覆盖原始证据。
+11. Prompt 是 Context Engine 的动态编译结果，不建设不断膨胀的单体系统提示词。
+12. 感知模型只提交观察与证据，不直接提交用户、任务或权限状态。
+13. 实时 UI Event 与持久 TurnTrace/TaskTrace 分离。
+14. 原始屏幕和音频默认不进入长期记忆。
+15. 主动动作必须包含 `KEEP_SILENT`，高主动性不能绕过硬门控。
+16. 用户分类是由证据和 Belief State 派生的当前视图，不是长期事实。
+17. `not_observed`、`unknown` 和没有回复不得自动解释为负偏好。
